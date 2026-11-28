@@ -3,7 +3,7 @@
 Single source of truth for work state. A task is **done** only when its acceptance
 check has been executed and the evidence is recorded in `docs/`.
 
-Last updated: 2026-11-28 (Sprint 2.1.3 session)
+Last updated: 2026-11-28 (Sprint 2.1.3 CLOSED at commit f390afe)
 
 ---
 
@@ -22,7 +22,9 @@ Last updated: 2026-11-28 (Sprint 2.1.3 session)
 | T-1 | Independent test execution and evidence capture | tester | Exact commands and real pass/fail/skip counts recorded | running |
 | R-1 | Independent review of connector, pipeline, fixture, tests | reviewer | Findings by severity with file:line; no self-approval | running |
 
-## Done — verified (Sprint 2.1.3)
+## Done — verified (Sprint 2.1.3) — CLOSED
+
+Baseline commit: `f390afea9e47b9b05688379f7e67ceeeba92c213` (offline scope). Clean-checkout reproducibility independently confirmed. Live FIRMS retrieval remains PENDING/UNVERIFIED.
 
 | ID | Task | Owner | Acceptance check | Evidence |
 | --- | --- | --- | --- | --- |

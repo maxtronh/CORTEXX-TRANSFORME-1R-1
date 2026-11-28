@@ -307,3 +307,43 @@ constraints for this sprint:
 3. Decide whether to commit the Sprint 2 work (currently all untracked) and, if so,
    commit only the sprint-related files. Do not push.
 4. Resolve the documentation integrity findings in §13 with the respective owners.
+
+
+---
+
+## 16. Formal closure (documentation-only)
+
+**Closure date:** 2026-11-28
+**Closure scope:** documentation and status tracking only. No pipeline code, fixtures,
+connectors, dependencies or tests were modified.
+
+### Verified baseline
+
+- Commit: `f390afea9e47b9b05688379f7e67ceeeba92c213`
+- Branch: `feat/scientific-data-pipeline-sprint-2`
+- Predecessor: `23cc9a0` (Sprint 2.1.3 offline implementation) + dependency preservation
+
+### Clean-checkout reproducibility — independently confirmed
+
+Method: isolated git worktree at exact HEAD `f390afe`, no files injected from the
+original working directory.
+
+- `py -m pytest tests/offline -v` → **21 passed, 0 failed, 0 errors, 0 skipped** (0.95s)
+- Pipeline exit code 0; output `Retrieved: 5 | Valid: 5 | Invalid: 0 | Output: 5`
+- `pipeline_report.json`: `data_origin = SYNTHETIC`, `is_forecast = False`,
+  `record_counts = {retrieved:5, valid:5, invalid:0, output:5}`,
+  `analysis_type = active_fire_detections`
+- No dependency on untracked original-workspace files
+- Original working directory unchanged after the check
+
+### Live NASA FIRMS API validation — PENDING (not completed)
+
+Live retrieval is implemented (`fetch()` builds the documented path and raises
+`DataConfigError` without a MAP_KEY) but has **not** been exercised against the
+real endpoint. Blocked on a NASA Earthdata MAP_KEY and outbound network approval.
+Status remains UNVERIFIED. Do not treat Sprint 2.1.3 as covering live retrieval.
+
+### Closure status
+
+Sprint 2.1.3 offline scope: **CLOSED / VERIFIED**.
+Live retrieval: **PENDING / UNVERIFIED**.

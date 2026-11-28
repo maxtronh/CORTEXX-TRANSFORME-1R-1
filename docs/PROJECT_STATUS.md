@@ -1,10 +1,11 @@
 # PROJECT STATUS — CORTEXX TRANSFORMERS
 
-**As of:** 2026-11-28
+**As of:** 2026-11-28 (Sprint 2.1.3 CLOSED)
+**Verified baseline:** `f390afea9e47b9b05688379f7e67ceeeba92c213`
 **Branch:** `feat/scientific-data-pipeline-sprint-2`
 **HEAD:** `44a62cb Publish NASA 20X CORTEXX project baseline`
 **Working tree:** Sprint 2 artifacts untracked (not committed)
-**Overall status:** PARTIAL — infrastructure exists, offline verification in progress
+**Overall status:** VERIFIED (offline) — Sprint 2.1.3 closed at f390afe; live FIRMS retrieval PENDING/UNVERIFIED
 
 ---
 
