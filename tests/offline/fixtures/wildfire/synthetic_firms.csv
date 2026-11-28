@@ -1,0 +1,9 @@
+# SYNTHETIC DATA - NOT real NASA FIRMS observations.
+# Generated for offline integration tests of the Project 01 Wildfire pipeline.
+# Schema follows the NASA FIRMS MODIS CSV columns; values are invented.
+latitude,longitude,brightness,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_t31,frp,daynight
+39.47,-0.38,331.2,1.1,1.0,2025-06-06,1,Terra,MODIS,85,6.1NRT,295.4,12.5,N
+39.88,-0.75,328.7,1.0,1.1,2025-06-06,631,Aqua,MODIS,78,6.1NRT,293.8,9.2,D
+40.42,-1.44,334.9,1.1,1.0,2025-06-07,1425,Terra,MODIS,91,6.1NRT,301.2,18.7,D
+40.96,-1.10,326.4,1.0,1.0,2025-06-07,905,Aqua,MODIS,64,6.1NRT,289.6,6.4,D
+41.65,-0.89,330.1,1.1,1.1,2025-06-08,1750,Terra,MODIS,72,6.1NRT,294.9,11.3,D

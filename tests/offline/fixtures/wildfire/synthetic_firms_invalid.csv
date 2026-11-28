@@ -1,0 +1,9 @@
+# SYNTHETIC INVALID DATA - NOT real NASA FIRMS observations.
+# Deliberate errors for validation tests: out-of-range latitude, out-of-range
+# longitude, missing required confidence, and an unparseable acq_date.
+latitude,longitude,brightness,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_t31,frp,daynight
+95.12,-0.38,331.2,1.1,1.0,2025-06-06,1430,Terra,MODIS,85,6.1NRT,295.4,12.5,D
+39.47,200.45,331.2,1.1,1.0,2025-06-06,1430,Terra,MODIS,85,6.1NRT,295.4,12.5,D
+39.47,-0.38,331.2,1.1,1.0,2025-06-06,1430,Terra,MODIS,,6.1NRT,295.4,12.5,D
+40.42,-1.44,330.1,1.1,1.0,2025-13-45,930,Aqua,MODIS,72,6.1NRT,292.1,8.3,D
+40.96,-1.10,326.4,1.0,1.0,2025-06-07,905,Aqua,MODIS,64,6.1NRT,289.6,6.4,D
