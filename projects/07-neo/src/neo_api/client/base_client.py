@@ -2,7 +2,7 @@
 
 import json
 import time
-from typing import Any, TypeVar, Generic
+from typing import Any, Generic, Optional, TypeVar
 from urllib.parse import urljoin
 
 import httpx
@@ -12,8 +12,8 @@ from .exceptions import (
     NEOAPIError,
     NEOAPIHTTPError,
     NEOAPIParseError,
-    NEOAPITimeoutError,
     NEOAPIRateLimitError,
+    NEOAPITimeoutError,
 )
 
 T = TypeVar("T", bound=BaseModel)
@@ -60,9 +60,14 @@ class BaseClient(Generic[T]):
         """Build full URL from endpoint."""
         return urljoin(self.base_url, endpoint.lstrip("/"))
 
-    def _handle_response(self, response: httpx.Response, response_model: type[T]) -> T:
-        """Handle HTTP response and parse into model."""
+    def _handle_response(
+        self,
+        response: httpx.Response,
+        response_model: Optional[type[T]] = None,
+    ) -> Any:
+        """Handle HTTP response and parse into model or dict."""
         api_version = "unknown"
+        data = None
         try:
             data = response.json()
             if isinstance(data, dict) and "signature" in data:
@@ -73,31 +78,33 @@ class BaseClient(Generic[T]):
             pass
 
         if response.status_code == 200:
-            try:
-                return response_model.model_validate(data)
-            except Exception as e:
-                raise NEOAPIParseError(
-                    f"Failed to parse API response: {e}",
-                    raw_data=response.text,
-                    details={"status_code": response.status_code, "api_version": api_version},
-                )
+            if response_model:
+                try:
+                    return response_model.model_validate(data)
+                except Exception as e:
+                    raise NEOAPIParseError(
+                        f"Failed to parse API response: {e}",
+                        raw_data=response.text,
+                        details={"status_code": response.status_code, "api_version": api_version},
+                    )
+            return data
         elif response.status_code == 300:
-            try:
-                return response_model.model_validate(data)
-            except Exception as e:
-                raise NEOAPIParseError(
-                    f"Failed to parse multiple choices response: {e}",
-                    raw_data=response.text,
-                    details={"status_code": response.status_code, "api_version": api_version},
-                )
+            if response_model:
+                try:
+                    return response_model.model_validate(data)
+                except Exception as e:
+                    raise NEOAPIParseError(
+                        f"Failed to parse multiple choices response: {e}",
+                        raw_data=response.text,
+                        details={"status_code": response.status_code, "api_version": api_version},
+                    )
+            return data
         elif response.status_code == 400:
             error_msg = "Bad request"
-            try:
-                err_data = response.json()
-                if isinstance(err_data, dict) and "error" in err_data:
-                    error_msg = err_data["error"]
-            except Exception:
-                error_msg = response.text or "Bad request"
+            if isinstance(data, dict) and "error" in data:
+                error_msg = data["error"]
+            elif response.text:
+                error_msg = response.text
             raise NEOAPIHTTPError(
                 f"API error (400): {error_msg}",
                 status_code=400,
@@ -136,7 +143,7 @@ class BaseClient(Generic[T]):
         endpoint: str,
         params: dict[str, Any] | None = None,
         response_model: type[T] | None = None,
-    ) -> T | dict[str, Any]:
+    ) -> Any:
         """Execute HTTP request with bounded retries."""
         url = self._build_url(endpoint)
         last_exception: Exception | None = None
@@ -148,9 +155,7 @@ class BaseClient(Generic[T]):
                     url=url,
                     params=params,
                 )
-                if response_model:
-                    return self._handle_response(response, response_model)
-                return response.json()
+                return self._handle_response(response, response_model)
             except httpx.TimeoutException as e:
                 last_exception = NEOAPITimeoutError(
                     f"Request timeout after {self.timeout}s",
@@ -188,7 +193,7 @@ class BaseClient(Generic[T]):
         endpoint: str,
         params: dict[str, Any] | None = None,
         response_model: type[T] | None = None,
-    ) -> T | dict[str, Any]:
+    ) -> Any:
         """GET request with retries."""
         return self._request_with_retry("GET", endpoint, params, response_model)
 
@@ -201,5 +206,5 @@ class BaseClient(Generic[T]):
         """GET request returning typed model."""
         result = self.get(endpoint, params, response_model)
         if isinstance(result, BaseModel):
-            return result
+            return result  # type: ignore[return-value]
         raise NEOAPIParseError("Expected model response but got dict")

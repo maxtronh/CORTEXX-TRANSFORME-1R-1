@@ -1,5 +1,13 @@
 """Example queries for NEO Analytics API."""
 
+import sys
+from pathlib import Path
+
+# Ensure src is on sys.path for direct script execution
+_SRC_PATH = Path(__file__).resolve().parent.parent / "src"
+if str(_SRC_PATH) not in sys.path:
+    sys.path.insert(0, str(_SRC_PATH))
+
 from neo_api.client.sbdb_client import SBDBClient
 from neo_api.client.cad_client import CADClient
 
@@ -13,15 +21,25 @@ def example_sbdb_basic():
         print(f"Name: {obj.fullname}")
         print(f"SPK-ID: {obj.spkid}")
         print(f"NEO: {obj.neo}, PHA: {obj.pha}")
-        print(f"Diameter: {obj.phys_par.diam} km")
-        print(f"Albedo: {obj.phys_par.albedo}")
-        print(f"Rotation period: {obj.phys_par.rot_per} hours")
-        print(f"Orbit class: {obj.orbit.class_}")
-        print(f"Semi-major axis: {obj.orbit.a} au")
-        print(f"Eccentricity: {obj.orbit.e}")
-        print(f"Inclination: {obj.orbit.i} deg")
-        print(f"Period: {obj.orbit.per_y:.2f} years")
-        print(f"MOID: {obj.orbit.moid} au")
+        if obj.phys_par:
+            if obj.phys_par.diam is not None:
+                print(f"Diameter: {obj.phys_par.diam} km")
+            if obj.phys_par.albedo is not None:
+                print(f"Albedo: {obj.phys_par.albedo}")
+            if obj.phys_par.rot_per is not None:
+                print(f"Rotation period: {obj.phys_par.rot_per} hours")
+        if obj.orbit:
+            print(f"Orbit class: {obj.orbit.class_}")
+            if obj.orbit.a is not None:
+                print(f"Semi-major axis: {obj.orbit.a} au")
+            if obj.orbit.e is not None:
+                print(f"Eccentricity: {obj.orbit.e}")
+            if obj.orbit.i is not None:
+                print(f"Inclination: {obj.orbit.i} deg")
+            if obj.orbit.per_y is not None:
+                print(f"Period: {obj.orbit.per_y:.2f} years")
+            if obj.orbit.moid is not None:
+                print(f"MOID: {obj.orbit.moid} au")
         print(f"API version: {response.api_version}")
         print()
 
@@ -65,7 +83,7 @@ def example_cad_earth_approaches():
         response = client.get_earth_approaches(date_min="now", date_max="+30", dist_max="5LD")
         print(f"Total: {response.total}, Returned: {response.count}")
         for ca in response.close_approaches[:5]:
-            dist_ld = ca.dist * 384400 / 149597870.7 if ca.dist else 0
+            dist_ld = ca.distance_ld if ca.distance_ld is not None else 0
             print(f"  {ca.cd}: {ca.des} at {ca.dist:.6f} au ({dist_ld:.2f} LD), "
                   f"v_rel={ca.v_rel:.2f} km/s, H={ca.h:.1f}, class={ca.class_}")
         print()
@@ -83,7 +101,7 @@ def example_cad_object_approaches():
         )
         print(f"Total: {response.total}, Returned: {len(response.close_approaches)}")
         for ca in response.close_approaches:
-            dist_ld = ca.dist * 384400 / 149597870.7 if ca.dist else 0
+            dist_ld = ca.distance_ld if ca.distance_ld is not None else 0
             print(f"  {ca.cd}: {ca.dist:.6f} au ({dist_ld:.2f} LD), "
                   f"v_rel={ca.v_rel:.2f} km/s, body={ca.body}")
         print()
@@ -104,7 +122,7 @@ def example_cad_neo_approaches():
         for des, approaches in list(by_object.items())[:5]:
             print(f"  {des}: {len(approaches)} approaches")
             for ca in approaches[:2]:
-                dist_ld = ca.dist * 384400 / 149597870.7 if ca.dist else 0
+                dist_ld = ca.distance_ld if ca.distance_ld is not None else 0
                 print(f"    {ca.cd}: {dist_ld:.2f} LD, v_rel={ca.v_rel:.2f} km/s")
         print()
 
@@ -116,7 +134,7 @@ def example_cad_pha_approaches():
         response = client.get_pha_approaches(date_min="now", date_max="+365", dist_max="0.05")
         print(f"Total: {response.total}, Returned: {response.count}")
         for ca in response.close_approaches[:5]:
-            dist_ld = ca.dist * 384400 / 149597870.7 if ca.dist else 0
+            dist_ld = ca.distance_ld if ca.distance_ld is not None else 0
             print(f"  {ca.cd}: {ca.des} at {dist_ld:.2f} LD, "
                   f"v_rel={ca.v_rel:.2f} km/s, H={ca.h:.1f}")
         print()

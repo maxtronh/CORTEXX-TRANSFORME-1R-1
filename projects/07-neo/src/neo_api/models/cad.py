@@ -1,12 +1,14 @@
 """Pydantic v2 models for JPL Close Approach Data API request and response."""
 
-from typing import Any, Literal, Optional
-from pydantic import BaseModel, Field, field_validator
 from datetime import datetime
+from typing import Any, Literal, Optional
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class CADRequest(BaseModel):
     """Request parameters for JPL CAD API."""
+
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
 
     date_min: Optional[str] = Field(default=None, alias="date-min", description="Filter: exclude data earlier than this date")
     date_max: Optional[str] = Field(default=None, alias="date-max", description="Filter: exclude data later than this date")
@@ -44,7 +46,7 @@ class CADRequest(BaseModel):
 
     def to_query_params(self) -> dict[str, Any]:
         """Convert to query parameters for HTTP request."""
-        params = {}
+        params: dict[str, Any] = {}
         if self.date_min is not None:
             params["date-min"] = self.date_min
         if self.date_max is not None:
@@ -103,6 +105,8 @@ class CADRequest(BaseModel):
 class CloseApproach(BaseModel):
     """Single close approach record from CAD API."""
 
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
+
     des: Optional[str] = Field(default=None, description="Primary designation")
     cd: Optional[str] = Field(default=None, description="Close-approach date (calendar)")
     dist: Optional[float] = Field(default=None, description="Nominal distance (au)")
@@ -110,7 +114,7 @@ class CloseApproach(BaseModel):
     dist_max: Optional[float] = Field(default=None, description="Maximum distance (au)")
     v_rel: Optional[float] = Field(default=None, description="Relative velocity (km/s)")
     v_inf: Optional[float] = Field(default=None, description="V-infinity (km/s)")
-    t_sigma_f: Optional[float] = Field(default=None, description="Time-of-flight uncertainty (days)")
+    t_sigma_f: Optional[str] = Field(default=None, description="Time-of-flight uncertainty (e.g. '< 00:01' or days)")
     body: Optional[str] = Field(default=None, description="Close-approach body")
     h: Optional[float] = Field(default=None, description="Absolute magnitude H")
     diameter: Optional[float] = Field(default=None, description="Diameter (km)")
@@ -123,14 +127,43 @@ class CloseApproach(BaseModel):
     moid: Optional[float] = Field(default=None, description="Earth MOID (au)")
     orbit_class: Optional[str] = Field(default=None, description="Orbit class type")
 
+    @field_validator("dist", "dist_min", "dist_max", "v_rel", "v_inf", "h", "diameter", "diameter_sigma", "moid", mode="before")
+    @classmethod
+    def parse_float_fields(cls, v: Any) -> Optional[float]:
+        if v is None or v == "" or v == "_":
+            return None
+        try:
+            return float(v)
+        except (ValueError, TypeError):
+            return None
+
+    @field_validator("t_sigma_f", mode="before")
+    @classmethod
+    def parse_t_sigma_f(cls, v: Any) -> Optional[str]:
+        if v is None or v == "" or v == "_":
+            return None
+        return str(v)
+
+    @property
+    def distance_au(self) -> Optional[float]:
+        return self.dist
+
+    @property
+    def distance_ld(self) -> Optional[float]:
+        if self.dist is not None:
+            return self.dist * 149597870.7 / 384400.0
+        return None
+
 
 class CADResponse(BaseModel):
     """Response from JPL CAD API."""
 
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
+
     signature: dict[str, Any] = Field(default_factory=dict, description="API signature with version and source")
     count: int = Field(default=0, description="Number of close approaches returned")
     fields: list[str] = Field(default_factory=list, description="List of fields returned")
-    data: list[dict[str, Any]] = Field(default_factory=list, description="Raw data array")
+    data: list[Any] = Field(default_factory=list, description="Raw data array")
     close_approaches: list[CloseApproach] = Field(default_factory=list, description="Parsed close approach records")
 
     total: Optional[int] = Field(default=None, description="Total number of matching records (if total-only or pagination)")
@@ -140,23 +173,28 @@ class CADResponse(BaseModel):
     request_timestamp: datetime = Field(default_factory=datetime.utcnow, description="When the request was made")
     request_params: dict[str, Any] = Field(default_factory=dict, description="Parameters used in the request")
 
-    @field_validator("signature", mode="before")
-    @classmethod
-    def parse_signature(cls, v: Any) -> dict[str, Any]:
-        if isinstance(v, dict):
-            return v
-        return {}
-
     def model_post_init(self, __context: Any) -> None:
+        if self.signature and (not self.api_version or self.api_version == "unknown"):
+            self.api_version = str(self.signature.get("version", "unknown"))
+
+        if self.total is None:
+            self.total = self.count
+
         if self.data and not self.close_approaches:
-            try:
-                self.close_approaches = [CloseApproach(**record) for record in self.data]
-            except Exception:
-                pass
+            approaches = []
+            for record in self.data:
+                if isinstance(record, dict):
+                    approaches.append(CloseApproach.model_validate(record))
+                elif isinstance(record, (list, tuple)) and self.fields:
+                    rec_dict = dict(zip(self.fields, record))
+                    approaches.append(CloseApproach.model_validate(rec_dict))
+            self.close_approaches = approaches
 
 
 class CADErrorResponse(BaseModel):
     """Error response from JPL CAD API."""
+
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
 
     signature: dict[str, Any] = Field(default_factory=dict)
     error: str = Field(default="", description="Error message")
