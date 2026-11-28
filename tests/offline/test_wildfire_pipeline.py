@@ -390,6 +390,70 @@ def test_firms_fetch_uses_text_path_and_marks_real_data(monkeypatch):
     )
 
 
+def test_fetch_accepts_day_range_5(monkeypatch):
+    real_csv = (
+        "latitude,longitude,brightness,scan,track,acq_date,acq_time,satellite,"
+        "instrument,confidence,version,bright_t31,frp,daynight\n"
+        "38.12,-122.45,331.2,1.1,1.0,2025-06-06,1,Terra,MODIS,85,6.1NRT,"
+        "295.4,12.5,D\n"
+    )
+    connector = FIRESMODISVIIRSConnector(map_key="test-key")
+    captured = {}
+
+    def fake_fetch_text(**kwargs):
+        captured.update(kwargs)
+        return real_csv
+
+    monkeypatch.setattr(connector._connector, "fetch_text", fake_fetch_text)
+
+    result = connector.fetch(
+        bbox=[-123.0, 38.0, -121.0, 40.0],
+        source="MODIS_NRT",
+        day_range=5,
+    )
+
+    assert result["record_count"] == 1
+    assert result["synthetic"] is False
+    assert captured["accept"] == "text/csv"
+    assert captured["endpoint"].endswith("/5")
+
+
+def test_fetch_rejects_day_range_0(monkeypatch):
+    connector = FIRESMODISVIIRSConnector(map_key="test-key")
+
+    def _fail(*args, **kwargs):
+        raise AssertionError("network call attempted")
+
+    monkeypatch.setattr(connector._connector, "fetch_text", _fail)
+
+    with pytest.raises(ValueError, match=r"between 1 and 5"):
+        connector.fetch(source="MODIS_NRT", day_range=0)
+
+
+def test_fetch_rejects_day_range_6(monkeypatch):
+    connector = FIRESMODISVIIRSConnector(map_key="test-key")
+
+    def _fail(*args, **kwargs):
+        raise AssertionError("network call attempted")
+
+    monkeypatch.setattr(connector._connector, "fetch_text", _fail)
+
+    with pytest.raises(ValueError, match=r"between 1 and 5"):
+        connector.fetch(source="MODIS_NRT", day_range=6)
+
+
+def test_fetch_rejects_day_range_10(monkeypatch):
+    connector = FIRESMODISVIIRSConnector(map_key="test-key")
+
+    def _fail(*args, **kwargs):
+        raise AssertionError("network call attempted")
+
+    monkeypatch.setattr(connector._connector, "fetch_text", _fail)
+
+    with pytest.raises(ValueError, match=r"between 1 and 5"):
+        connector.fetch(source="MODIS_NRT", day_range=10)
+
+
 def test_fetch_without_map_key_raises_config_error_and_makes_no_request(monkeypatch):
     monkeypatch.delenv("FIRMS_MAP_KEY", raising=False)
     connector = FIRESMODISVIIRSConnector(map_key=None)

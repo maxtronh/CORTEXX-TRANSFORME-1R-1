@@ -46,7 +46,7 @@ class FIRESMODISVIIRSConnector:
     DEFAULT_BACKOFF_FACTOR = 1.5
     DEFAULT_USER_AGENT = "CORTEXX-TRANSFORMERS/FIRMS"
     MAP_KEY_ENV_VAR = "FIRMS_MAP_KEY"
-    MAX_DAY_RANGE = 10
+    MAX_DAY_RANGE = 5
 
     REQUIRED_FIELDS = (
         "latitude",
@@ -218,7 +218,7 @@ class FIRESMODISVIIRSConnector:
             source: FIRMS source identifier, for example ``MODIS_NRT``.
             area: FIRMS area value, for example ``world``. Ignored when
                 ``bbox`` is provided.
-            day_range: Number of days to retrieve (1-10).
+            day_range: Number of days to retrieve (1-5).
             date: Optional start date in ``YYYY-MM-DD`` format.
 
         Raises:

@@ -25,6 +25,7 @@ The FIRMS `area` endpoint path is:
 - `AREA_COORDINATES` is `west,south,east,north` (the tutorial uses
   `54,5.5,102,40` for South Asia) or the literal `world`.
 - `DAY_RANGE` is a number of days; optional `DATE` pins a historical start date.
+- `DAY_RANGE` is bounded to the documented maximum of 5 days per request; the connector enforces this upper bound (values above 5 are rejected).
 
 The tutorial shows transaction accounting against a 10-minute window and warns that a
 world query for VIIRS can return 30,000–100,000+ records per day.
