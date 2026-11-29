@@ -1,8 +1,12 @@
 """Tests for NEO Analytics models."""
 
+import json
+
 import pytest
 from neo_api.models.cad import CADRequest, CADResponse, CloseApproach
-from neo_api.models.sbdb import SBDBRequest, SBDBResponse, SBDBObject
+from pydantic import ValidationError
+
+from neo_api.models.sbdb import SBDBRequest, SBDBResponse, SBDBObject, SBDBCloseApproach
 
 
 @pytest.mark.offline
@@ -39,6 +43,53 @@ class TestSBDBModels:
         assert res.object.phys_par.albedo == 0.25
         assert len(res.object.close_approach) == 1
         assert res.object.close_approach[0].v_rel == 7.2
+
+    def test_sbdb_t_sigma_f_numeric_backward_compat(self):
+        ca = SBDBCloseApproach(t_sigma_f=0.1)
+        assert isinstance(ca.t_sigma_f, float)
+        assert ca.t_sigma_f == 0.1
+
+    def test_sbdb_t_sigma_f_uncertainty_string(self):
+        ca = SBDBCloseApproach(t_sigma_f="< 00:01")
+        assert ca.t_sigma_f == "< 00:01"
+
+    @pytest.mark.parametrize("raw", ["", "_", None])
+    def test_sbdb_t_sigma_f_empty_becomes_none(self, raw):
+        assert SBDBCloseApproach(t_sigma_f=raw).t_sigma_f is None
+
+    @pytest.mark.parametrize("raw", [True, {"x": 1}, [], float("nan"), float("inf")])
+    def test_sbdb_t_sigma_f_rejects_malformed(self, raw):
+        with pytest.raises(ValidationError):
+            SBDBCloseApproach(t_sigma_f=raw)
+
+    def test_sbdb_t_sigma_f_serialization(self):
+        numeric = SBDBCloseApproach(t_sigma_f=0.1)
+        textual = SBDBCloseApproach(t_sigma_f="< 00:01")
+
+        assert numeric.model_dump()["t_sigma_f"] == 0.1
+        assert isinstance(numeric.model_dump()["t_sigma_f"], float)
+        assert textual.model_dump()["t_sigma_f"] == "< 00:01"
+
+        assert json.loads(numeric.model_dump_json())["t_sigma_f"] == 0.1
+        assert json.loads(textual.model_dump_json())["t_sigma_f"] == "< 00:01"
+
+    def test_sbdb_response_top_level_ca_data_uncertainty_string(self):
+        payload = {
+            "signature": {"version": "1.3"},
+            "object": {"spkid": "2000433", "full_name": "433 Eros"},
+            "ca_data": [
+                {
+                    "des": "433",
+                    "cd": "2020-Jan-15",
+                    "t_sigma_f": "< 00:01",
+                    "body": "Earth",
+                }
+            ],
+        }
+        res = SBDBResponse.model_validate(payload)
+        assert res.object is not None
+        assert len(res.object.close_approach) == 1
+        assert res.object.close_approach[0].t_sigma_f == "< 00:01"
 
 
 @pytest.mark.offline

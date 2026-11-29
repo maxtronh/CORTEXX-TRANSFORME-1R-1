@@ -1,5 +1,6 @@
 """Pydantic v2 models for JPL SBDB API request and response."""
 
+import math
 from datetime import datetime
 from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -156,8 +157,26 @@ class SBDBCloseApproach(BaseModel):
     dist_max: Optional[float] = None
     v_rel: Optional[float] = None
     v_inf: Optional[float] = None
-    t_sigma_f: Optional[float] = None
+    t_sigma_f: Optional[str | float] = Field(
+        default=None,
+        description="Time-of-flight uncertainty (finite number or string such as '< 00:01')",
+    )
     body: Optional[str] = None
+
+    @field_validator("t_sigma_f", mode="before")
+    @classmethod
+    def parse_t_sigma_f(cls, v: Any) -> Optional[str | float]:
+        if v is None or v == "" or v == "_":
+            return None
+        if isinstance(v, bool):
+            raise ValueError("t_sigma_f must be a finite number or uncertainty string, not bool")
+        if isinstance(v, (int, float)):
+            if not math.isfinite(v):
+                raise ValueError("t_sigma_f must be finite")
+            return float(v)
+        if isinstance(v, str):
+            return v
+        raise ValueError("t_sigma_f must be a finite number or uncertainty string")
 
 
 class SBDBSentry(BaseModel):
