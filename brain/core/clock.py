@@ -1,4 +1,4 @@
-﻿"""Injectable clock so time-dependent behavior is deterministic in tests."""
+"""Injectable clock so time-dependent behavior is deterministic in tests."""
 
 from __future__ import annotations
 

@@ -1,1 +1,1 @@
-﻿"""Model adapter interface and transport types."""
+"""Model adapter interface and transport types."""

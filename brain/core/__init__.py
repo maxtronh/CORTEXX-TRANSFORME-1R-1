@@ -1,1 +1,1 @@
-﻿"""Core contracts, configuration, errors, clock, routing and orchestration."""
+"""Core contracts, configuration, errors, clock, routing and orchestration."""

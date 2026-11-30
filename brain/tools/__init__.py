@@ -1,1 +1,1 @@
-﻿"""Tool contracts and authorization."""
+"""Tool contracts and authorization."""

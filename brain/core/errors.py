@@ -1,4 +1,4 @@
-﻿"""Fail-closed error hierarchy for the Scientific Brain. Errors never include secret material. ``safe_dict`` is the only representation that should be logged or returned to a caller."""
+"""Fail-closed error hierarchy for the Scientific Brain. Errors never include secret material. ``safe_dict`` is the only representation that should be logged or returned to a caller."""
 
 from __future__ import annotations
 from typing import Any

@@ -1,4 +1,4 @@
-﻿"""Bounded request/response contracts for the Scientific Brain. All external input enters through the pydantic models here. Lengths, formats and enum values are constrained so downstream components can trust their types."""
+"""Bounded request/response contracts for the Scientific Brain. All external input enters through the pydantic models here. Lengths, formats and enum values are constrained so downstream components can trust their types."""
 
 from __future__ import annotations
 

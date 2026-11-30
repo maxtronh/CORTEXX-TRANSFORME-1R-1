@@ -1,1 +1,1 @@
-﻿"""Documents, deterministic embeddings, indexing, retrieval and provenance."""
+"""Documents, deterministic embeddings, indexing, retrieval and provenance."""

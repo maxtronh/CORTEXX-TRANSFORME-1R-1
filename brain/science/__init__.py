@@ -1,1 +1,1 @@
-﻿"""Scientific claim validation."""
+"""Scientific claim validation."""

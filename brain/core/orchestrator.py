@@ -1,7 +1,8 @@
-﻿"""Offline Scientific Brain facade. Wires the existing brain components into one query path. The brain only uses components constructed here or injected by the caller: it imports no project module, performs no network I/O, and cannot produce a forecast."""
+"""Offline Scientific Brain facade. Wires the existing brain components into one query path. The brain only uses components constructed here or injected by the caller: it imports no project module, performs no network I/O, and cannot produce a forecast."""
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -17,7 +18,10 @@ from .errors import BrainError, CapabilityNotFound, PermissionDenied
 from .router import CapabilityRouter, RouteSpec
 from .clock import Clock, UTCClock, FixedClock
 from .config import BrainSettings, get_settings
-
+from ..models.registry import ModelRegistry
+from ..models.adapters.echo import EchoAdapter
+from ..models.result import ModelRequest
+from ..models.routing import select_provider
 
 @dataclass
 class QueryResult:
@@ -42,25 +46,21 @@ class QueryResult:
                 resp_val = to_json_value(self.response)
         except (TypeError, ValueError):
             resp_val = str(self.response)
-
-        if self.evaluation is None:
-            eval_val = None
-        else:
-            try:
-                if callable(getattr(self.evaluation, "to_dict", None)):
-                    eval_val = self.evaluation.to_dict()
-                else:
-                    eval_val = to_json_value(self.evaluation)
-            except (TypeError, ValueError):
-                eval_val = str(self.evaluation)
-
+        try:
+            if self.evaluation is None:
+                eval_val = None
+            elif callable(getattr(self.evaluation, "to_dict", None)):
+                eval_val = self.evaluation.to_dict()
+            else:
+                eval_val = to_json_value(self.evaluation)
+        except (TypeError, ValueError):
+            eval_val = str(self.evaluation) if self.evaluation is not None else None
         return {
             "response": resp_val,
             "evaluation": eval_val,
             "evidence_ids": list(self.evidence_ids),
             "audit_event_ids": list(self.audit_event_ids),
         }
-
 
 class ScientificBrain:
     """Query facade over routing, tools, retrieval, models and validation."""
@@ -86,6 +86,9 @@ class ScientificBrain:
         self.audit = audit
         self.settings = settings if settings is not None else get_settings()
         self.clock = clock if clock is not None else UTCClock()
+        def _last_draft(self) -> Any | None:
+        """Return the last adapter draft, if any."""
+        return self._last_draft
 
     def capabilities(self) -> list[str]:
         return self.router.capabilities()
@@ -120,8 +123,6 @@ class ScientificBrain:
                     }
                 )
             except Exception as exc:
-                import logging
-
                 logging.getLogger("brain.core.orchestrator").warning(
                     "Audit sink failed: %s", type(exc).__name__
                 )
@@ -153,11 +154,36 @@ class ScientificBrain:
                 (),
             )
             raise
+        # M1: consult adapter if available (does not claim invocation in response)
+        adapter = None
+        if self.models is not None and hasattr(self.models, "select") and hasattr(self.models, "names"):
+            cap_str = request.capability.value if hasattr(request.capability, "value") else str(request.capability)
+            adapter = select_provider(self.models, ["echo"], cap_str)
+        if adapter is not None and hasattr(adapter, "complete"):
+            try:
+                req = ModelRequest(
+                    prompt=request.question,
+                    capability=request.capability.value if hasattr(request.capability, "value") else str(request.capability),
+                    project_id=request.context.project_id,
+                    privacy=request.context.privacy.value if hasattr(request.context.privacy, "value") else str(request.context.privacy),
+                )
+                self._last_draft = adapter.complete(req)
+                outcome = "ok"
+                limitations = ("M1: adapter consulted, validation not yet implemented.",)
+            except (ValueError, TypeError, RuntimeError, OSError) as exc:
+                logging.getLogger("brain.core.orchestrator").warning(
+                    "Adapter execution failed: %s", type(exc).__name__
+                )
+                outcome = "adapter_failed"
+                limitations = ("M1: adapter failed.",)
+        else:
+            outcome = "ok"
+            limitations = ("M1: no adapter available.",)
         response = _M0Response(
             answer="M0: capability routed, full pipeline not yet implemented.",
             claims=(),
             abstained=True,
-            limitations=("M0: retrieval and model inference not yet implemented.",),
+            limitations=limitations,
             contradictions=(),
             is_forecast=False,
             capability=request.capability.value
@@ -170,7 +196,7 @@ class ScientificBrain:
             "query",
             request,
             {"capability": request.capability.value if hasattr(request.capability, "value") else str(request.capability)},
-            "ok",
+            outcome,
             (),
         )
         return result
@@ -178,11 +204,9 @@ class ScientificBrain:
     def _run_tools(self, tool_names: list[str], context: Any) -> list:
         return []
 
-
 def _offline_corpus() -> list:
     """Small built-in SYNTHETIC corpus for the default offline brain."""
     return []
-
 
 class _M0Response:
     """Minimal response for M0 (no model inference)."""
@@ -196,7 +220,6 @@ class _M0Response:
     def to_dict(self) -> dict[str, Any]:
         return {k: v for k, v in self.__dict__.items() if not k.startswith("_")}
 
-
 def build_offline_brain(clock=None, settings=None, include_corpus=True):
     """Construct the fully offline M0 brain with deterministic components."""
     if clock is None:
@@ -206,9 +229,11 @@ def build_offline_brain(clock=None, settings=None, include_corpus=True):
 
         settings = get_settings()
     router = CapabilityRouter(CapabilityRouter.default_routes())
+    registry = ModelRegistry()
+    registry.register(EchoAdapter())
     return ScientificBrain(
         router=router,
-        models=None,
+        models=registry,
         tools=None,
         executor=None,
         retriever=None,

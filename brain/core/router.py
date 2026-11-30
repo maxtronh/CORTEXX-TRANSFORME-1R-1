@@ -1,4 +1,4 @@
-﻿"""Capability routing. Unknown capabilities fail closed."""
+"""Capability routing. Unknown capabilities fail closed."""
 
 from __future__ import annotations
 

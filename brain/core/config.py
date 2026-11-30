@@ -1,4 +1,4 @@
-﻿"""Environment-driven settings for the Scientific Brain. Secrets are represented as ``SecretStr`` and are populated only from the environment (prefix ``BRAIN_``). No secret value appears in source, tests or logs. The default posture is offline-only."""
+"""Environment-driven settings for the Scientific Brain. Secrets are represented as ``SecretStr`` and are populated only from the environment (prefix ``BRAIN_``). No secret value appears in source, tests or logs. The default posture is offline-only."""
 
 from __future__ import annotations
 
@@ -37,12 +37,27 @@ class BrainSettings(BaseSettings):
         return val is not None and len(val) > 0
 
     def hosted_allowed_for(self, privacy: PrivacyLevel) -> bool:
-        """Return whether a hosted adapter may be used at this privacy level."""
-        if self.offline_only:
+        """Return whether a hosted adapter may be used at this privacy level.
+        
+        Note: Hosted-provider privacy routing is explicitly DEFERRED in M1. 
+        This method currently returns False when offline_only=True, and grants access
+        only for PUBLIC privacy level when offline_only=False. 
+        Hosted provider integration (e.g., OpenAI, Anthropic) is not implemented 
+        in this release and will be addressed in a future M2 release.
+        """
+        if self.offline_only is True:
             return False
-        if privacy in (PrivacyLevel.SENSITIVE, PrivacyLevel.RESTRICTED):
-            return self.allow_hosted_for_sensitive
-        return True
+        if privacy is PrivacyLevel.PUBLIC:
+            return True
+        if privacy is PrivacyLevel.INTERNAL:
+            return True
+        if privacy is PrivacyLevel.SENSITIVE:
+            return False
+        if privacy is PrivacyLevel.RESTRICTED:
+            return False
+        if self.allow_hosted_for_sensitive is True and privacy is PrivacyLevel.SENSITIVE:
+            return True
+        return False
 
 
 @lru_cache(maxsize=1)

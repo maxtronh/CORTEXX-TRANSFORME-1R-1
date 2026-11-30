@@ -1,4 +1,4 @@
-﻿"""Scientific Brain: grounded, provider-independent scientific QA foundation.
+"""Scientific Brain: grounded, provider-independent scientific QA foundation.
 
 Dependency boundary: this package must not import any project package or the
 top-level pipeline module. See docs/ARCHITECTURE.md.
