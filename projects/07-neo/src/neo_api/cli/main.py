@@ -3,12 +3,13 @@
 import json
 from typing import Optional
 import typer
+from pydantic import ValidationError
 from rich.console import Console
 from rich.table import Table
 
 from ..client.cad_client import CADClient
 from ..client.sbdb_client import SBDBClient
-from ..models.cad import CADRequest
+from ..models.cad import CADRequest, CADSort
 from ..models.sbdb import SBDBRequest
 
 app = typer.Typer(
@@ -105,24 +106,45 @@ def query_cad(
     dist_min: Optional[str] = typer.Option(None, "--dist-min", help="Minimum distance (e.g. '0.01', '5LD')"),
     dist_max: Optional[str] = typer.Option(None, "--dist-max", help="Maximum distance (e.g. '0.05', '10LD')"),
     body: Optional[str] = typer.Option("Earth", "--body", "-b", help="Close approach body"),
-    sort: Optional[str] = typer.Option(None, "--sort", help="Sort order (date, dist, v-rel, h)"),
+    sort: Optional[CADSort] = typer.Option(
+        None,
+        "--sort",
+        help="Sort key: date, dist, dist-min, v-inf, v-rel, h, object (prefix - for descending)",
+    ),
     pha: bool = typer.Option(False, "--pha", help="Limit to PHAs"),
     nea: bool = typer.Option(False, "--nea", help="Limit to NEAs"),
-    limit: int = typer.Option(10, "--limit", "-l", help="Max records to display"),
+    limit: Optional[int] = typer.Option(
+        None,
+        "--limit",
+        "-l",
+        min=1,
+        help="Server-side cap on records returned (default: fetch all, display first 10)",
+    ),
+    limit_from: Optional[int] = typer.Option(
+        None,
+        "--limit-from",
+        min=1,
+        help="1-based record offset; requires --limit",
+    ),
     json_output: bool = typer.Option(False, "--json", help="Output raw JSON"),
 ) -> None:
     """Query JPL Close Approach Data (CAD) API with filters."""
-    req = CADRequest(
-        des=des,
-        date_min=date_min,
-        date_max=date_max,
-        dist_min=dist_min,
-        dist_max=dist_max,
-        body=body,
-        sort=sort,  # type: ignore[arg-type]
-        pha=pha,
-        nea=nea,
-    )
+    try:
+        req = CADRequest(
+            des=des,
+            date_min=date_min,
+            date_max=date_max,
+            dist_min=dist_min,
+            dist_max=dist_max,
+            body=body,
+            sort=sort,
+            pha=pha,
+            nea=nea,
+            limit=limit,
+            limit_from=limit_from,
+        )
+    except ValidationError as e:
+        raise typer.BadParameter(str(e)) from e
 
     with CADClient() as client:
         try:
@@ -135,8 +157,9 @@ def query_cad(
         console.print_json(res.model_dump_json(exclude_none=True))
         return
 
+    display_limit = limit if limit is not None else 10
     table = Table(
-        title=f"Close Approaches (Total matching: {res.total or res.count}, Showing: {min(len(res.close_approaches), limit)})",
+        title=f"Close Approaches (Total matching: {res.total or res.count}, Showing: {min(len(res.close_approaches), display_limit)})",
         border_style="cyan",
     )
     table.add_column("Object", style="bold yellow")
@@ -146,7 +169,7 @@ def query_cad(
     table.add_column("V_rel (km/s)", style="green")
     table.add_column("Mag (H)", style="white")
 
-    for ca in res.close_approaches[:limit]:
+    for ca in res.close_approaches[:display_limit]:
         dist_ld = f"{ca.distance_ld:.2f}" if ca.distance_ld is not None else "N/A"
         dist_au = f"{ca.dist:.6f}" if ca.dist is not None else "N/A"
         v_rel = f"{ca.v_rel:.2f}" if ca.v_rel is not None else "N/A"
@@ -161,13 +184,21 @@ def query_cad_earth(
     dist_max: str = typer.Option("10LD", "--dist-max", help="Maximum approach distance (e.g. '10LD', '0.05')"),
     date_min: str = typer.Option("now", "--date-min", help="Start date (default: 'now')"),
     date_max: str = typer.Option("+60", "--date-max", help="End date (default: '+60' days)"),
-    limit: int = typer.Option(10, "--limit", "-l", help="Number of records to display"),
+    limit: Optional[int] = typer.Option(
+        None,
+        "--limit",
+        "-l",
+        min=1,
+        help="Server-side cap on records returned (default: fetch all, display first 10)",
+    ),
     json_output: bool = typer.Option(False, "--json", help="Output raw JSON"),
 ) -> None:
     """Get upcoming Earth close approaches."""
     with CADClient() as client:
         try:
-            res = client.get_earth_approaches(date_min=date_min, date_max=date_max, dist_max=dist_max)
+            res = client.get_earth_approaches(
+                date_min=date_min, date_max=date_max, dist_max=dist_max, limit=limit
+            )
         except Exception as e:
             console.print(f"[bold red]API Error:[/bold red] {e}")
             raise typer.Exit(code=1)
@@ -176,6 +207,7 @@ def query_cad_earth(
         console.print_json(res.model_dump_json(exclude_none=True))
         return
 
+    display_limit = limit if limit is not None else 10
     table = Table(
         title=f"Earth Close Approaches within {dist_max} (Next {date_max})",
         border_style="magenta",
@@ -186,7 +218,7 @@ def query_cad_earth(
     table.add_column("Distance (au)", style="cyan")
     table.add_column("Rel Velocity (km/s)", style="green")
 
-    for ca in res.close_approaches[:limit]:
+    for ca in res.close_approaches[:display_limit]:
         dist_ld = f"{ca.distance_ld:.2f}" if ca.distance_ld is not None else "N/A"
         dist_au = f"{ca.dist:.6f}" if ca.dist is not None else "N/A"
         v_rel = f"{ca.v_rel:.2f}" if ca.v_rel is not None else "N/A"
@@ -202,13 +234,21 @@ def query_cad_object(
     date_max: Optional[str] = typer.Option(None, "--date-max", help="End date (e.g. '2030-12-31')"),
     dist_max: Optional[str] = typer.Option(None, "--dist-max", help="Maximum distance"),
     body: Optional[str] = typer.Option(None, "--body", help="Close approach body (default: all)"),
-    limit: int = typer.Option(10, "--limit", "-l", help="Number of records to display"),
+    limit: Optional[int] = typer.Option(
+        None,
+        "--limit",
+        "-l",
+        min=1,
+        help="Server-side cap on records returned (default: fetch all, display first 10)",
+    ),
     json_output: bool = typer.Option(False, "--json", help="Output raw JSON"),
 ) -> None:
     """Get close approaches for a specific asteroid or comet."""
     with CADClient() as client:
         try:
-            res = client.get_object_approaches(des=des, date_min=date_min, date_max=date_max, dist_max=dist_max, body=body)
+            res = client.get_object_approaches(
+                des=des, date_min=date_min, date_max=date_max, dist_max=dist_max, body=body, limit=limit
+            )
         except Exception as e:
             console.print(f"[bold red]API Error:[/bold red] {e}")
             raise typer.Exit(code=1)
@@ -217,6 +257,7 @@ def query_cad_object(
         console.print_json(res.model_dump_json(exclude_none=True))
         return
 
+    display_limit = limit if limit is not None else 10
     table = Table(
         title=f"Close Approaches for {des}",
         border_style="yellow",
@@ -227,7 +268,7 @@ def query_cad_object(
     table.add_column("Distance (LD)", style="magenta")
     table.add_column("Rel Velocity (km/s)", style="green")
 
-    for ca in res.close_approaches[:limit]:
+    for ca in res.close_approaches[:display_limit]:
         dist_ld = f"{ca.distance_ld:.2f}" if ca.distance_ld is not None else "N/A"
         dist_au = f"{ca.dist:.6f}" if ca.dist is not None else "N/A"
         v_rel = f"{ca.v_rel:.2f}" if ca.v_rel is not None else "N/A"

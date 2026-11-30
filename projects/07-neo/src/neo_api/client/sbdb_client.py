@@ -9,6 +9,7 @@ from ..models.sbdb import SBDBObject, SBDBRequest, SBDBResponse
 class SBDBClient(BaseClient[SBDBResponse]):
     """Client for JPL Small-Body Database (SBDB) API."""
 
+    ALLOW_300_MULTIPLE_CHOICES = True
     DEFAULT_BASE_URL = "https://ssd-api.jpl.nasa.gov/"
     ENDPOINT = "sbdb.api"
 

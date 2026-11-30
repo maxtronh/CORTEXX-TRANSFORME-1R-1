@@ -1,7 +1,7 @@
 """Pydantic v2 models for JPL SBDB API request and response."""
 
 import math
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -43,6 +43,11 @@ class SBDBRequest(BaseModel):
     discovery: bool = Field(default=False, description="Include discovery data in output")
     sat: bool = Field(default=False, description="Include satellite data in output")
     raw_citation: bool = Field(default=False, alias="raw-citation", description="Return original citation markup")
+    ca_tunc: Optional[Literal["num", "fmt", "both"]] = Field(
+        default=None,
+        alias="ca-tunc",
+        description="Close-approach time uncertainty output: num=numeric minutes, fmt=formatted, both=both (default: num)",
+    )
 
     @field_validator("sstr", "des", mode="before")
     @classmethod
@@ -90,6 +95,8 @@ class SBDBRequest(BaseModel):
             params["sat"] = "1"
         if self.raw_citation:
             params["raw-citation"] = "1"
+        if self.ca_tunc is not None:
+            params["ca-tunc"] = self.ca_tunc
         return params
 
 
@@ -148,7 +155,7 @@ class SBDBPhysical(BaseModel):
 class SBDBCloseApproach(BaseModel):
     """Close approach record within SBDB."""
 
-    model_config = ConfigDict(populate_by_name=True, extra="ignore")
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
 
     des: Optional[str] = None
     cd: Optional[str] = None
@@ -159,7 +166,15 @@ class SBDBCloseApproach(BaseModel):
     v_inf: Optional[float] = None
     t_sigma_f: Optional[str | float] = Field(
         default=None,
-        description="Time-of-flight uncertainty (finite number or string such as '< 00:01')",
+        description="Legacy CAD-style field; SBDB uses sigma_t/sigma_tf",
+    )
+    sigma_t: Optional[float] = Field(
+        default=None,
+        description="3-sigma time uncertainty (minutes)",
+    )
+    sigma_tf: Optional[str] = Field(
+        default=None,
+        description="Formatted 3-sigma time uncertainty (d_hh:mm)",
     )
     body: Optional[str] = None
 
@@ -177,6 +192,30 @@ class SBDBCloseApproach(BaseModel):
         if isinstance(v, str):
             return v
         raise ValueError("t_sigma_f must be a finite number or uncertainty string")
+
+    @field_validator("sigma_t", mode="before")
+    @classmethod
+    def parse_sigma_t(cls, v: Any) -> Optional[float]:
+        if v is None or v == "" or v == "_":
+            return None
+        if isinstance(v, bool):
+            raise ValueError("sigma_t must be a finite number, not bool")
+        try:
+            value = float(v)
+        except (TypeError, ValueError) as e:
+            raise ValueError("sigma_t must be a number") from e
+        if not math.isfinite(value):
+            raise ValueError("sigma_t must be finite")
+        return value
+
+    @field_validator("sigma_tf", mode="before")
+    @classmethod
+    def parse_sigma_tf(cls, v: Any) -> Optional[str]:
+        if v is None or v == "" or v == "_":
+            return None
+        if not isinstance(v, str):
+            raise ValueError("sigma_tf must be a formatted string")
+        return v
 
 
 class SBDBSentry(BaseModel):
@@ -240,7 +279,7 @@ class SBDBResponse(BaseModel):
     list_: List[Dict[str, Any]] = Field(default_factory=list, alias="list")
 
     api_version: str = Field(default="unknown")
-    request_timestamp: datetime = Field(default_factory=datetime.utcnow)
+    request_timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     request_params: Dict[str, Any] = Field(default_factory=dict)
 
     @property
@@ -332,13 +371,23 @@ class SBDBResponse(BaseModel):
             # Parse close approach data
             if not self.object.close_approach and "ca_data" in extra:
                 raw_ca = extra["ca_data"]
-                if isinstance(raw_ca, dict) and "data" in raw_ca:
-                    raw_ca = raw_ca["data"]
+                ca_fields: List[str] = []
+                if isinstance(raw_ca, dict):
+                    raw_fields = raw_ca.get("fields", [])
+                    if isinstance(raw_fields, list):
+                        ca_fields = [str(f) for f in raw_fields]
+                    raw_ca = raw_ca.get("data", [])
                 if isinstance(raw_ca, list):
                     ca_list: List[SBDBCloseApproach] = []
                     for item in raw_ca:
                         if isinstance(item, dict):
                             ca_list.append(SBDBCloseApproach.model_validate(item))
+                        elif isinstance(item, (list, tuple)) and ca_fields:
+                            ca_list.append(
+                                SBDBCloseApproach.model_validate(
+                                    dict(zip(ca_fields, item, strict=False))
+                                )
+                            )
                     self.object.close_approach = ca_list
 
 

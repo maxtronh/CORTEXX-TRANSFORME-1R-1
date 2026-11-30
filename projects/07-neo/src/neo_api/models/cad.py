@@ -1,8 +1,13 @@
 """Pydantic v2 models for JPL Close Approach Data API request and response."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Literal, Optional
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+CADSort = Literal[
+    "date", "dist", "dist-min", "v-inf", "v-rel", "h", "object",
+    "-date", "-dist", "-dist-min", "-v-inf", "-v-rel", "-h", "-object",
+]
 
 
 class CADRequest(BaseModel):
@@ -33,9 +38,19 @@ class CADRequest(BaseModel):
     des: Optional[str] = Field(default=None, description="Selector: only data for object matching this designation")
     body: Optional[str] = Field(default=None, description="Selector: close approach body")
     diameter: bool = Field(default=False, description="Include diameter and diameter_sigma in output")
-    limit_from: Optional[int] = Field(default=None, alias="limit-from", description="Pagination: start from this index (0-based)")
+    limit_from: Optional[int] = Field(
+        default=None,
+        alias="limit-from",
+        ge=1,
+        description="Pagination: first result index (1-based)",
+    )
     total_only: bool = Field(default=False, alias="total-only", description="Return only total count without data")
-    sort: Optional[Literal["date", "dist", "v-inf", "v-rel", "h", "diameter"]] = Field(default=None, description="Sort key")
+    limit: Optional[int] = Field(
+        default=None,
+        ge=1,
+        description="Maximum number of records to return",
+    )
+    sort: Optional[CADSort] = Field(default=None, description="Sort key")
 
     @field_validator("date_min", "date_max", "des", mode="before")
     @classmethod
@@ -43,6 +58,12 @@ class CADRequest(BaseModel):
         if v is not None:
             return v.strip()
         return v
+
+    @model_validator(mode="after")
+    def validate_pagination(self) -> "CADRequest":
+        if self.limit_from is not None and self.limit is None:
+            raise ValueError("'limit' is required when 'limit-from' is specified")
+        return self
 
     def to_query_params(self) -> dict[str, Any]:
         """Convert to query parameters for HTTP request."""
@@ -97,6 +118,8 @@ class CADRequest(BaseModel):
             params["limit-from"] = str(self.limit_from)
         if self.total_only:
             params["total-only"] = "1"
+        if self.limit is not None:
+            params["limit"] = str(self.limit)
         if self.sort is not None:
             params["sort"] = self.sort
         return params
@@ -114,7 +137,10 @@ class CloseApproach(BaseModel):
     dist_max: Optional[float] = Field(default=None, description="Maximum distance (au)")
     v_rel: Optional[float] = Field(default=None, description="Relative velocity (km/s)")
     v_inf: Optional[float] = Field(default=None, description="V-infinity (km/s)")
-    t_sigma_f: Optional[str] = Field(default=None, description="Time-of-flight uncertainty (e.g. '< 00:01' or days)")
+    t_sigma_f: Optional[str] = Field(
+        default=None,
+        description="Time-of-flight uncertainty as a formatted string (e.g. '< 00:01', '00:02', '13:02' for d_hh:mm)",
+    )
     body: Optional[str] = Field(default=None, description="Close-approach body")
     h: Optional[float] = Field(default=None, description="Absolute magnitude H")
     diameter: Optional[float] = Field(default=None, description="Diameter (km)")
@@ -142,7 +168,9 @@ class CloseApproach(BaseModel):
     def parse_t_sigma_f(cls, v: Any) -> Optional[str]:
         if v is None or v == "" or v == "_":
             return None
-        return str(v)
+        if not isinstance(v, str):
+            raise ValueError("CAD t_sigma_f must be a documented formatted string")
+        return v
 
     @property
     def distance_au(self) -> Optional[float]:
@@ -170,7 +198,9 @@ class CADResponse(BaseModel):
     limit_from: Optional[int] = Field(default=None, description="Pagination start index")
 
     api_version: str = Field(default="unknown", description="API version from response")
-    request_timestamp: datetime = Field(default_factory=datetime.utcnow, description="When the request was made")
+    request_timestamp: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc), description="When the request was made"
+    )
     request_params: dict[str, Any] = Field(default_factory=dict, description="Parameters used in the request")
 
     def model_post_init(self, __context: Any) -> None:

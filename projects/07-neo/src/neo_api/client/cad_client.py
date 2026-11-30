@@ -31,7 +31,7 @@ class CADClient(BaseClient[CADResponse]):
     def query(self, request: CADRequest | dict[str, Any]) -> CADResponse:
         """Query CAD with request parameters."""
         if isinstance(request, dict):
-            params = request
+            params = CADRequest.model_validate(request).to_query_params()
         else:
             params = request.to_query_params()
 

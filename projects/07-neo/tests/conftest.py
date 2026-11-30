@@ -72,7 +72,8 @@ def sbdb_sample_response() -> dict[str, Any]:
                     "dist_max": 0.195,
                     "v_rel": 7.2,
                     "v_inf": 6.8,
-                    "t_sigma_f": 0.1,
+                    "sigma_t": 0.1,
+                    "sigma_tf": "0:00:06",
                     "body": "Earth"
                 }
             ],
@@ -90,7 +91,7 @@ def sbdb_sample_response() -> dict[str, Any]:
 
 @pytest.fixture
 def cad_sample_response() -> dict[str, Any]:
-    """Sample CAD API response for testing."""
+    """Synthetic CAD API response payload for testing (not captured from a live request)."""
     return {
         "signature": {
             "version": "1.5",
@@ -111,7 +112,7 @@ def cad_sample_response() -> dict[str, Any]:
                 "dist_max": 0.0007,
                 "v_rel": 9.3,
                 "v_inf": 8.9,
-                "t_sigma_f": 0.02,
+                "t_sigma_f": "< 00:01",
                 "body": "Earth",
                 "h": 25.5,
                 "diameter": 0.025,
@@ -129,7 +130,7 @@ def cad_sample_response() -> dict[str, Any]:
                 "dist_max": 0.0013,
                 "v_rel": 9.1,
                 "v_inf": 8.7,
-                "t_sigma_f": 0.03,
+                "t_sigma_f": "00:02",
                 "body": "Earth",
                 "h": 25.5,
                 "diameter": 0.025,
@@ -147,7 +148,7 @@ def cad_sample_response() -> dict[str, Any]:
                 "dist_max": 0.195,
                 "v_rel": 7.2,
                 "v_inf": 6.8,
-                "t_sigma_f": 0.1,
+                "t_sigma_f": "13:02",
                 "body": "Earth",
                 "h": 10.8,
                 "diameter": 16.8,

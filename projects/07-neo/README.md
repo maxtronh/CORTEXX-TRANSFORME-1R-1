@@ -63,4 +63,22 @@ neo-api cad-object 433 --date-min 2020-01-01
 
 # Custom CAD query
 neo-api cad --des 433 --date-min 2020-01-01 --date-max 2025-01-01 --sort dist
+
+# Request at most 25 results, beginning with result 51, sorted by descending distance
+neo-api cad --limit 25 --limit-from 51 --sort=-dist
 ```
+
+`--limit` is an explicit server-side cap: the API returns at most N records. Omitting it
+fetches all matching records, so `--json` output is never silently truncated; the table
+view still displays only the first 10 rows. `--limit-from` is a 1-based result offset and
+requires `--limit`. Supported sort keys are `date`, `dist`, `dist-min`, `v-inf`, `v-rel`,
+`h`, and `object`; prefix a key with `-` for descending order.
+See the [JPL CAD API documentation](https://ssd-api.jpl.nasa.gov/doc/cad.html) for the
+complete parameter reference.
+
+SBDB `sigma_t` is the numeric 3-sigma time uncertainty in minutes, while `sigma_tf` is
+the formatted duration. They remain separate fields and are never merged into one value.
+CAD `t_sigma_f` is a formatted duration string only; numeric values are rejected rather
+than coerced.
+See the [JPL SBDB API documentation](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) for
+field definitions and units.
