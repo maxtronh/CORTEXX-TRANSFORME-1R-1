@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import socket
+import hashlib
 
 from unittest.mock import patch
 
@@ -811,11 +812,11 @@ class TestModelContracts:
 
     @pytest.mark.offline
     def test_evidence_descriptor_fields(self):
-        ed = EvidenceDescriptor(id="e1", text_preview="preview", source_id="s1", content_hash="abc123")
-        assert ed.id == "e1"
-        assert ed.text_preview == "preview"
-        assert ed.source_id == "s1"
-        assert ed.content_hash == "abc123"
+        ed = EvidenceDescriptor(document_id="doc1", chunk_id="chunk1", source_identity="src1", evidence_text="preview")
+        assert ed.evidence_text == "preview"
+        assert ed.source_identity == "src1"
+        assert ed.content_hash == hashlib.sha256("preview".encode("utf-8")).hexdigest()
+        assert ed.id == hashlib.sha256('["doc1","chunk1","src1"]'.encode("utf-8")).hexdigest()
 
     @pytest.mark.offline
     def test_usage_defaults(self):
@@ -858,12 +859,12 @@ class TestEchoAdapter:
     @pytest.mark.offline
     def test_echo_adapter_references_only_supplied_evidence(self):
         adapter = EchoAdapter()
-        ed = EvidenceDescriptor(id="ev1", text_preview="t", source_id="s1", content_hash="h1")
+        ed = EvidenceDescriptor(document_id="doc1", chunk_id="chunk1", source_identity="src1", evidence_text="t")
         req = ModelRequest(prompt="q", capability="general_qa", project_id="07-neo", evidence=(ed,))
         resp = adapter.complete(req)
         for claim in resp.claims:
             if claim.citation is not None:
-                assert claim.citation in ("ev1",)
+                assert claim.citation == ed.id
 
     @pytest.mark.offline
     def test_echo_adapter_no_network(self):
@@ -1147,3 +1148,96 @@ class TestM1Remediation:
         result = brain.query(req)
         assert result.abstained() is True
         brain.models.select = original_select
+
+    @pytest.mark.offline
+    def test_last_draft_and_route_provider_selection(self):
+        from brain.models.result import ModelResponse
+
+        class CustomAdapter:
+            name = "custom"
+            is_hosted = False
+            key_env_var = None
+
+            def capabilities(self):
+                return ["general_qa"]
+
+            def health(self):
+                return True
+
+            def complete(self, request):
+                return ModelResponse(text=f"custom:{request.prompt}", adapter_name=self.name)
+
+        router = CapabilityRouter(
+            {
+                Capability.GENERAL_QA: RouteSpec(
+                    capability=Capability.GENERAL_QA,
+                    provider_names=("custom",),
+                    allowed_privacy=frozenset({PrivacyLevel.PUBLIC, PrivacyLevel.INTERNAL}),
+                )
+            }
+        )
+        registry = ModelRegistry()
+        registry.register(CustomAdapter())
+        brain = ScientificBrain(router=router, models=registry)
+        assert brain.last_draft() is None
+
+        req = QueryRequest(
+            question="hello",
+            capability=Capability.GENERAL_QA,
+            context=QueryContext(project_id="07-neo"),
+        )
+        result = brain.query(req)
+        assert result.abstained() is True
+        draft = brain.last_draft()
+        assert draft is not None
+        assert draft.adapter_name == "custom"
+        assert draft.text == "custom:hello"
+
+    @pytest.mark.offline
+    def test_hosted_adapter_blocked_when_offline(self):
+        class HostedAdapter:
+            name = "hosted-sim"
+            is_hosted = True
+            key_env_var = "BRAIN_OPENAI_API_KEY"
+
+            def capabilities(self):
+                return ["general_qa"]
+
+            def health(self):
+                return True
+
+            def complete(self, request):
+                raise AssertionError("Hosted adapter must not be called when offline_only=True")
+
+        router = CapabilityRouter(
+            {
+                Capability.GENERAL_QA: RouteSpec(
+                    capability=Capability.GENERAL_QA,
+                    provider_names=("hosted-sim",),
+                    allowed_privacy=frozenset({PrivacyLevel.PUBLIC, PrivacyLevel.INTERNAL}),
+                )
+            }
+        )
+        registry = ModelRegistry()
+        registry.register(HostedAdapter())
+        events = []
+
+        class Sink:
+            def append(self, event):
+                events.append(event)
+
+        brain = ScientificBrain(
+            router=router,
+            models=registry,
+            audit=Sink(),
+            settings=BrainSettings(offline_only=True),
+        )
+        req = QueryRequest(
+            question="hello",
+            capability=Capability.GENERAL_QA,
+            context=QueryContext(project_id="07-neo", privacy=PrivacyLevel.PUBLIC),
+        )
+        result = brain.query(req)
+        assert result.abstained() is True
+        assert brain.last_draft() is None
+        assert any(e.get("outcome") == "denied" for e in events)

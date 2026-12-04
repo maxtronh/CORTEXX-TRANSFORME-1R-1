@@ -4,24 +4,18 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
-from .contracts import (
-    QueryRequest,
-    QueryContext,
-    PrivacyLevel,
-    Capability,
-    to_json_value,
-)
-from .errors import BrainError, CapabilityNotFound, PermissionDenied
-from .router import CapabilityRouter, RouteSpec
-from .clock import Clock, UTCClock, FixedClock
-from .config import BrainSettings, get_settings
-from ..models.registry import ModelRegistry
 from ..models.adapters.echo import EchoAdapter
-from ..models.result import ModelRequest
+from ..models.registry import ModelRegistry
+from ..models.result import ModelRequest, ModelResponse
 from ..models.routing import select_provider
+from .clock import Clock, FixedClock, UTCClock
+from .config import BrainSettings, get_settings
+from .contracts import QueryRequest, to_json_value
+from .errors import CapabilityNotFound, PermissionDenied
+from .router import CapabilityRouter
 
 @dataclass
 class QueryResult:
@@ -86,7 +80,9 @@ class ScientificBrain:
         self.audit = audit
         self.settings = settings if settings is not None else get_settings()
         self.clock = clock if clock is not None else UTCClock()
-        self._last_draft = None
+        self._last_draft: ModelResponse | None = None
+
+    def last_draft(self) -> ModelResponse | None:
         """Return the last adapter draft, if any."""
         return self._last_draft
 
@@ -141,7 +137,7 @@ class ScientificBrain:
         """Run one bounded query. Every rejection is audited and re-raised."""
         try:
             spec = self.router.resolve(request.capability, request.context.privacy)
-        except (CapabilityNotFound, PermissionDenied) as exc:
+        except (CapabilityNotFound, PermissionDenied):
             self._emit(
                 "query",
                 request,
@@ -154,48 +150,71 @@ class ScientificBrain:
                 (),
             )
             raise
-        # M1: consult adapter if available (does not claim invocation in response)
+        self._last_draft = None
+        cap_str = (
+            request.capability.value
+            if hasattr(request.capability, "value")
+            else str(request.capability)
+        )
+        privacy_str = (
+            request.context.privacy.value
+            if hasattr(request.context.privacy, "value")
+            else str(request.context.privacy)
+        )
+
+        # M1: consult the route's configured adapter if available (unvalidated draft stays internal)
         adapter = None
-        if self.models is not None and hasattr(self.models, "select") and hasattr(self.models, "names"):
-            cap_str = request.capability.value if hasattr(request.capability, "value") else str(request.capability)
-            adapter = select_provider(self.models, ["echo"], cap_str)
+        if self.models is not None and hasattr(self.models, "select"):
+            adapter = select_provider(self.models, list(spec.provider_names), cap_str)
+
         if adapter is not None and hasattr(adapter, "complete"):
-            try:
-                req = ModelRequest(
-                    prompt=request.question,
-                    capability=request.capability.value if hasattr(request.capability, "value") else str(request.capability),
-                    project_id=request.context.project_id,
-                    privacy=request.context.privacy.value if hasattr(request.context.privacy, "value") else str(request.context.privacy),
-                )
-                self._last_draft = adapter.complete(req)
-                outcome = "ok"
-                limitations = ("M1: adapter consulted, validation not yet implemented.",)
-            except (ValueError, TypeError, RuntimeError, OSError) as exc:
-                logging.getLogger("brain.core.orchestrator").warning(
-                    "Adapter execution failed: %s", type(exc).__name__
-                )
-                outcome = "adapter_failed"
-                limitations = ("M1: adapter failed.",)
+            if getattr(adapter, "is_hosted", False) and not self.settings.hosted_allowed_for(
+                request.context.privacy
+            ):
+                outcome = "denied"
+                limitations = ("M1: hosted adapter disallowed by offline/privacy policy.",)
+            else:
+                try:
+                    req = ModelRequest(
+                        prompt=request.question,
+                        seed=self.settings.echo_seed,
+                        capability=cap_str,
+                        project_id=request.context.project_id,
+                        privacy=privacy_str,
+                    )
+                    self._last_draft = adapter.complete(req)
+                    outcome = "ok"
+                    limitations = ("M1: adapter consulted, validation not yet implemented.",)
+                except (ValueError, TypeError, RuntimeError, OSError) as exc:
+                    logging.getLogger("brain.core.orchestrator").warning(
+                        "Adapter execution failed: %s", type(exc).__name__
+                    )
+                    outcome = "adapter_failed"
+                    limitations = ("M1: adapter failed.",)
         else:
             outcome = "ok"
             limitations = ("M1: no adapter available.",)
+
+        answer = (
+            "M0: capability routed; M1 adapter draft recorded, validation not yet implemented."
+            if self._last_draft is not None
+            else "M0: capability routed, full pipeline not yet implemented."
+        )
         response = _M0Response(
-            answer="M0: capability routed, full pipeline not yet implemented.",
+            answer=answer,
             claims=(),
             abstained=True,
             limitations=limitations,
             contradictions=(),
             is_forecast=False,
-            capability=request.capability.value
-            if hasattr(request.capability, "value")
-            else str(request.capability),
+            capability=cap_str,
             project_id=request.context.project_id,
         )
         result = QueryResult(response=response, evaluation=None, evidence_ids=(), audit_event_ids=())
         self._emit(
             "query",
             request,
-            {"capability": request.capability.value if hasattr(request.capability, "value") else str(request.capability)},
+            {"capability": cap_str},
             outcome,
             (),
         )
@@ -223,7 +242,7 @@ class _M0Response:
 def build_offline_brain(clock=None, settings=None, include_corpus=True):
     """Construct the fully offline M0 brain with deterministic components."""
     if clock is None:
-        clock = FixedClock(datetime(2026, 1, 1, tzinfo=timezone.utc))
+        clock = FixedClock(datetime(2026, 1, 1, tzinfo=UTC))
     if settings is None:
         from .config import get_settings
 
