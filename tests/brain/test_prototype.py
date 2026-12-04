@@ -392,7 +392,7 @@ class TestConfig:
 
         settings3 = BrainSettings(offline_only=False, allow_hosted_for_sensitive=True)
 
-        assert settings3.hosted_allowed_for(PrivacyLevel.SENSITIVE) is True
+        assert settings3.hosted_allowed_for(PrivacyLevel.SENSITIVE) is False
 
 # ---------------------------------------------------------------------------
 

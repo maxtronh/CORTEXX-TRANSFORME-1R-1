@@ -86,7 +86,7 @@ class ScientificBrain:
         self.audit = audit
         self.settings = settings if settings is not None else get_settings()
         self.clock = clock if clock is not None else UTCClock()
-        def _last_draft(self) -> Any | None:
+        self._last_draft = None
         """Return the last adapter draft, if any."""
         return self._last_draft
 

@@ -39,11 +39,10 @@ class BrainSettings(BaseSettings):
     def hosted_allowed_for(self, privacy: PrivacyLevel) -> bool:
         """Return whether a hosted adapter may be used at this privacy level.
         
-        Note: Hosted-provider privacy routing is explicitly DEFERRED in M1. 
-        This method currently returns False when offline_only=True, and grants access
-        only for PUBLIC privacy level when offline_only=False. 
-        Hosted provider integration (e.g., OpenAI, Anthropic) is not implemented 
-        in this release and will be addressed in a future M2 release.
+        M1: Hosted-provider privacy routing is explicitly DEFERRED.
+        Public and INTERNAL privacy levels may use hosted adapters when
+        offline_only=False. SENSITIVE and RESTRICTED never use hosted
+        adapters in this release.
         """
         if self.offline_only is True:
             return False
@@ -55,8 +54,6 @@ class BrainSettings(BaseSettings):
             return False
         if privacy is PrivacyLevel.RESTRICTED:
             return False
-        if self.allow_hosted_for_sensitive is True and privacy is PrivacyLevel.SENSITIVE:
-            return True
         return False
 
 
