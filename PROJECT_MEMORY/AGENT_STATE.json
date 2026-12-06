@@ -21,7 +21,7 @@
     },
     "opencode": {
       "status": "COMPLETED_GROUPS_1_3_AND_MEMORY_RECONCILIATION",
-      "last_milestone": "M2.4.6 scientific benchmark (commit d1a2364) + PROJECT_MEMORY reconciliation for Groups 1-3 (5 documents, working tree only, not staged/committed)",
+      "last_milestone": "M2.4.6 scientific benchmark (commit d1a2364) + PROJECT_MEMORY reconciliation for Groups 1-3 (5 documents, committed locally as 8fb14cbaff2768ab3bda58b588bfa71f5ab4b32c, not pushed)",
       "head_at_completion": "d1a2364924bd377a9ba57c7544da3ba6013f2e92",
       "completed_commits": [
         "713bd7baf18049ef5f79ec54b2feab878101b31c (Group 1: HEAD dependency repair)",
@@ -37,24 +37,26 @@
           "PROJECT_MEMORY/EVIDENCE_INDEX.md"
         ],
         "staged": false,
-        "committed": false,
+        "committed": true,
+        "commit_sha": "8fb14cbaff2768ab3bda58b588bfa71f5ab4b32c",
+        "commit_message": "docs: reconcile project memory after M2.3 and M2.4.6",
+        "pushed": false,
         "timestamp": "2026-12-06T20:57:23+05:30"
       },
-      "may_start_when": "Next OpenCode session only after the user reviews/commits the PROJECT_MEMORY changes; M2.4.18 requires explicit user authorization",
+      "may_start_when": "Next OpenCode session only after the user reviews the PROJECT_MEMORY reconciliation commit 8fb14cbaff2768ab3bda58b588bfa71f5ab4b32c; M2.4.18 requires explicit user authorization",
       "instruction_file_updated": false,
       "instruction_file_note": "No pre-existing AGENTS.md, opencode.json, OPENCODE.md, or .opencode/ in E:\\CORTEXX-TRANSFORMERS"
     },
     "cline": {
       "status": "STANDBY_AWAITING_OPENCODE",
-      "may_start_when": "Only after the user reviews/commits the PROJECT_MEMORY changes and OpenCode's handover is recorded in AGENT_STATE.json and HANDOVER.md",
+      "may_start_when": "Only after the user reviews the reconciliation commit 8fb14cbaff2768ab3bda58b588bfa71f5ab4b32c and OpenCode's handover is recorded in AGENT_STATE.json and HANDOVER.md",
       "instruction_file_updated": false,
       "instruction_file_note": "No pre-existing .clinerules or .clinerules.md in E:\\CORTEXX-TRANSFORMERS"
     }
   },
   "remaining_tasks": [
-    "User review of the five modified PROJECT_MEMORY documents (working-tree modifications; deliberately not staged or committed)",
-    "User decision: whether to commit the PROJECT_MEMORY reconciliation changes",
-    "User decision: whether to push local commits 713bd7b / 71aa5e6 / d1a2364 (branch has no upstream)",
+    "User review of the PROJECT_MEMORY reconciliation commit 8fb14cbaff2768ab3bda58b588bfa71f5ab4b32c (5 documents, committed locally, not pushed)",
+    "User decision: whether to push local commits 8fb14cbaff2768ab3bda58b588bfa71f5ab4b32c / 713bd7b / 71aa5e6 / d1a2364 (branch has no upstream)",
     "User decision: disposition of the 10 untracked scratch files (audit completed, inspection only; none deleted or modified)",
     "M2.4.18 Independent Unseen Holdout Evaluation: NOT_STARTED, awaiting explicit user authorization"
   ],

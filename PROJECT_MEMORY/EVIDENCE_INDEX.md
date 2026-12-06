@@ -14,7 +14,10 @@
   - `M brain/knowledge/__init__.py` → committed in Group 2 `71aa5e6`
   - `M brain/science/__init__.py` → committed in Group 1 `713bd7b`
   - `M tests/brain/test_prototype.py` → committed in Group 2 `71aa5e6`
-- **Staging Area (2026-12-06 reconciliation):** `git diff --cached --name-only` empty; the five updated `PROJECT_MEMORY` documents are deliberately left unstaged for user review; 10 untracked scratch files preserved untouched.
+- The five Memory Graph documents were committed in `8fb14cb`.
+- Commit message: `docs: reconcile project memory after M2.3 and M2.4.6`.
+- Commit is local and has not been pushed.
+- Three subsequent documentation corrections remain unstaged in PROJECT_STATE.md, HANDOVER.md and AGENT_STATE.json; 10 untracked scratch files preserved untouched.
 
 ## 2. M2.4.17 File SHA-256 Hash Manifest
 
