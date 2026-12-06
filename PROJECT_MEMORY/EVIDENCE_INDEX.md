@@ -4,15 +4,17 @@
 
 - **Repository Root:** `E:\CORTEXX-TRANSFORMERS` (`git rev-parse --show-toplevel` -> `E:/CORTEXX-TRANSFORMERS`)
 - **Branch:** `feat/scientific-data-pipeline-sprint-2`
-- **M2.4.17 Commit HEAD:** `e4574353f6d9221dc201359a7fb52c90ef09faf5` (`e457435`)
-- **Parent Commit (`HEAD^`):** `bc24c99de8005eed74a9d116349fce483d012509`
-- **Commit Message:** `feat(brain): complete M2.4.17 scientific validator remediation` (`7 files changed, 10543 insertions(+)`; push NOT performed)
+- **Current Commit HEAD (2026-12-06, OpenCode Group 3):** `d1a2364924bd377a9ba57c7544da3ba6013f2e92` (`d1a2364`, parent `71aa5e6a68ea393d2af4ec42d6d2abefc2d70fed`, message: `feat(brain): add offline scientific validation benchmark (M2.4.6)`, push NOT performed)
+- **Local Commit Chain (newest first, all verified ancestors of HEAD, none pushed):** `d1a2364` (Group 3 — M2.4.6 benchmark) → `71aa5e6` (Group 2 — M2.3 retrieval) → `713bd7b` (Group 1 — HEAD dependency repair) → `8ddf824` (persistent project memory graph) → `e457435` (M2.4.17)
+- **M2.4.17 Commit (historical):** `e4574353f6d9221dc201359a7fb52c90ef09faf5` (`e457435`); **Parent Commit (`HEAD^` at that time):** `bc24c99de8005eed74a9d116349fce483d012509`
+- **M2.4.17 Commit Message:** `feat(brain): complete M2.4.17 scientific validator remediation` (`7 files changed, 10543 insertions(+)`; push NOT performed)
 - **Git Blob Consistency:** `git diff HEAD` across all 7 M2.4.17 files is empty (`''`) and `git cat-file blob HEAD:<file>` SHA-256 hashes match Final Verified SHA-256 (`7/7`).
-- **Pre-existing Unrelated Tracked Modifications Preserved Unstaged:**
-  - `M brain/core/orchestrator.py`
-  - `M brain/knowledge/__init__.py`
-  - `M brain/science/__init__.py`
-  - `M tests/brain/test_prototype.py`
+- **Pre-existing Unrelated Tracked Modifications at M2.4.17 Time (historical — subsequently committed by OpenCode Groups 1–2):**
+  - `M brain/core/orchestrator.py` → committed in Group 2 `71aa5e6`
+  - `M brain/knowledge/__init__.py` → committed in Group 2 `71aa5e6`
+  - `M brain/science/__init__.py` → committed in Group 1 `713bd7b`
+  - `M tests/brain/test_prototype.py` → committed in Group 2 `71aa5e6`
+- **Staging Area (2026-12-06 reconciliation):** `git diff --cached --name-only` empty; the five updated `PROJECT_MEMORY` documents are deliberately left unstaged for user review; 10 untracked scratch files preserved untouched.
 
 ## 2. M2.4.17 File SHA-256 Hash Manifest
 
@@ -68,3 +70,58 @@ Protected Untouched Contracts:
   - `C:\Users\fix\.gemini\antigravity\brain\ab4bd8f4-67ba-4820-ac45-c4b7bfa3d878\scratch\m2414_artifacts_20261205_191700\M2.4.14_IMPLEMENTATION_REPORT.md`
   - `C:\Users\fix\.gemini\antigravity\brain\ab4bd8f4-67ba-4820-ac45-c4b7bfa3d878\scratch\m2415_independent_audit_20261205_193900\M2.4.15_INDEPENDENT_AUDIT_REPORT.md`
   - `C:\Users\fix\.gemini\antigravity\brain\ab4bd8f4-67ba-4820-ac45-c4b7bfa3d878\scratch\m2416_remediation_design_20261205_194900\M2.4.16_REMEDIATION_DESIGN.md`
+
+## 5. OpenCode Group 1–3 Commits — Evidence (2026-12-06, Local, NOT Pushed)
+
+**Verification context:** repository `E:/CORTEXX-TRANSFORMERS`, branch `feat/scientific-data-pipeline-sprint-2`, HEAD `d1a2364924bd377a9ba57c7544da3ba6013f2e92`. Preflight before each commit: root/branch/HEAD match, staging empty, prior commits verified as ancestors. Post-commit: staging empty, no unrelated tracked file modified, 10 untracked scratch files byte-for-byte untouched. **No push** (branch has no upstream; `git ls-remote --heads origin feat/scientific-data-pipeline-sprint-2` returned empty). No amend/reset/restore/clean/branch switch performed.
+
+### Group 1 — HEAD Dependency Repair `713bd7baf18049ef5f79ec54b2feab878101b31c`
+
+- **Message:** `feat(brain): add claim contracts and evidence index (repair HEAD imports)` · **3 files changed** (parent `8ddf8247530168e8df8d0f57b90994af977cb183`)
+- **Why:** the committed tree at `8ddf824` was not self-contained — `brain/science/verifier.py` and related modules imported untracked `brain/science/claims.py` and `brain/knowledge/index.py` (HEAD breakage reproduced before the fix; fixed after).
+- **Committed file SHA-256 (git blob):**
+  | File | SHA-256 |
+  |---|---|
+  | `brain/science/claims.py` | `e4db054a22f2ec42c62df9ec2eb7d043f68e503977dc0082db64ccb1f38bb7ef` |
+  | `brain/knowledge/index.py` | `59a320c1a1c1b17cc21926a1ae9cf6b41ce0a287a092d896bb302775fffde0fa` |
+  | `brain/science/__init__.py` | `ec0cb9a6104836226842a32cc026e862b5e6fc609bf8434634f73170b83133aa` |
+- **Archive verification:** clean `git archive HEAD` snapshot — `brain.science.verifier` and `brain.science.validator` imports OK (repaired).
+
+### Group 2 — M2.3 Retrieval Integration `71aa5e6a68ea393d2af4ec42d6d2abefc2d70fed`
+
+- **Message:** `feat(brain): integrate grounded retrieval into orchestrator (M2.3)` · **5 files changed, 29+2 tests added** (parent `713bd7baf18049ef5f79ec54b2feab878101b31c`)
+- **Committed file SHA-256 (git blob):**
+  | File | SHA-256 |
+  |---|---|
+  | `brain/knowledge/retriever.py` | `f02855d9575a1f952de135a264b5357c719fd66eca37598b79e9eead0776d47c` |
+  | `brain/knowledge/__init__.py` | `4456148d7b8acf3f0a52638162850fff2ad58a00ce075b9edcfa07c692fbcff9` |
+  | `brain/core/orchestrator.py` | `cc6793e19fdc996c6a4c827803c4f1b0e53cd3aab7946321375c568b1175b614` |
+  | `tests/brain/test_retrieval.py` | `f1ff0d13be65103e4f2d07f1196bffb670b5f657388b347914aa92d6ff17e300` |
+  | `tests/brain/test_prototype.py` | `0780c7f9eb3adabeb9427a37d4652e6faf080c01629e10c0e5c0404f69c5af51` |
+- **Test evidence (working tree):** `tests/brain/test_retrieval.py` → `29 passed`; `tests/brain/test_prototype.py` → `77 passed` (75 → 77, +2 retrieval-related); `tests/brain -q` → `251 passed`; `tests/offline -q` → `25 passed`.
+- **Static checks:** `python -m mypy brain` → `Success: no issues found in 34 source files`; `python -m compileall -q brain tests/brain` → `rc=0`.
+- **Ruff — user-authorized pre-existing-baseline waiver (Option 1):** `ruff check` on the 5 Group 2 files reported 42 findings, all proven **pre-existing at HEAD and outside the change's semantic diff** (orchestrator `BLE001` at unchanged HEAD line 121; `test_prototype.py` 41/41 findings unchanged — Group 2 edits only at lines 1244–1288). Waiver recorded as a pre-existing lint baseline exception; **no lint cleanup performed** (not authorized).
+- **Archive verification (`git archive HEAD` snapshot):** 5 module imports OK (incl. `brain.knowledge.retriever` — `GroundedRetriever` ImportError resolved); collection `236 tests / 0 errors` → `236 passed`; `tests/offline` → `25 passed`. Snapshot is self-contained (tracked files only).
+
+### Group 3 — M2.4.6 Scientific Benchmark `d1a2364924bd377a9ba57c7544da3ba6013f2e92`
+
+- **Message:** `feat(brain): add offline scientific validation benchmark (M2.4.6)` · **2 files, 3449 insertions** (parent `71aa5e6a68ea393d2af4ec42d6d2abefc2d70fed`)
+- **Committed file SHA-256 (git blob == working tree == §2 protected-contract hash for `benchmark.py`):**
+  | File | SHA-256 |
+  |---|---|
+  | `brain/science/benchmark.py` | `ec6966520973f0a4ee74f2718ff7ead0cc7ebbf0db4fed27bf00115894a2efd2` |
+  | `tests/brain/test_scientific_benchmark.py` | `9c57d270fb9d16745b89d055667e2d9d376b449cdb86d8e46f137f0f5328f89c` |
+- **Test evidence:** `tests/brain/test_scientific_benchmark.py -q` → `15 passed`; `tests/brain -q` → `251 passed`; `tests/offline -q` → `25 passed`.
+- **Static checks:** `python -m mypy brain` → `Success: no issues found in 34 source files`; `python -m ruff check brain/science/benchmark.py tests/brain/test_scientific_benchmark.py` → `All checks passed!`; `python -m compileall -q brain tests/brain` → `rc=0`.
+- **Benchmark results (all categories A–H):** `32/32` cases (`case_accuracy 1.0`), `38/38` claims (`claim_accuracy 1.0`), false supports `0`, false contradictions `0`, discrepancies `0`, correct abstentions `20` / incorrect `0`, confusion-matrix total `38`. Per-category: direct_support 2/2, unsupported_claims 3/3, contradictions 3/3, insufficient_evidence 3/3, quantity_validation 7/7, claim_kind_integrity 2/2, provenance_and_privacy 6/6, adversarial_lexical 6/6 — all `FS=0 FC=0`.
+- **Benchmark reproducibility (byte-identical SHA-256, two runs each, working tree AND clean snapshot):**
+  | Format | SHA-256 | Bytes | Runs |
+  |---|---|---|---|
+  | JSON | `c1e9df1e54dddc061ac2454a8ae11d170c117c010b5d35ef9928ba56412d2c20` | `58,108` | 2/2 identical |
+  | Markdown | `b406e34cd8e78353f4fd9cfb30c05c8ad4a2a2f37f5bea91fd784e4c8073ffc0` | `8,236` | 2/2 identical |
+  Snapshot hashes equal working-tree hashes (cross-environment determinism).
+- **Archive verification (`git archive HEAD` snapshot):** `brain.science.benchmark`, `brain.science.verifier`, `brain.science.validator`, `brain.knowledge.retriever` imports OK; collection `251 tests / 0 errors` → `251 passed`; `tests/offline` → `25 passed` → no hidden dependency on untracked files.
+
+### ⚠ Scientific Ground-Truth Limitation (applies to Section 5 benchmark evidence)
+
+All expected labels used by the M2.4.6 benchmark (and the M2.4.8–M2.4.15 datasets) are **author-derived locked regression labels, not independently expert-adjudicated ground truth**. The `32/32` result demonstrates deterministic policy conformance of `ScientificValidator` / `EvidenceSupportVerifier` to author-defined expectations only. It is **not** independent scientific validation, expert-confirmed ground truth, or proof of general scientific correctness.

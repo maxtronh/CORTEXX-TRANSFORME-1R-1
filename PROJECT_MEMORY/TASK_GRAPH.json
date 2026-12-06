@@ -4,13 +4,99 @@
     "root": "E:\\CORTEXX-TRANSFORMERS",
     "excluded_sibling": "E:\\CORTEXX-TRANSFORMER",
     "branch": "feat/scientific-data-pipeline-sprint-2",
-    "head": "e4574353f6d9221dc201359a7fb52c90ef09faf5",
-    "parent_head": "bc24c99de8005eed74a9d116349fce483d012509",
+    "head": "d1a2364924bd377a9ba57c7544da3ba6013f2e92",
+    "parent_head": "71aa5e6a68ea393d2af4ec42d6d2abefc2d70fed",
+    "head_history_local": [
+      "d1a2364924bd377a9ba57c7544da3ba6013f2e92",
+      "71aa5e6a68ea393d2af4ec42d6d2abefc2d70fed",
+      "713bd7baf18049ef5f79ec54b2feab878101b31c",
+      "8ddf8247530168e8df8d0f57b90994af977cb183",
+      "e4574353f6d9221dc201359a7fb52c90ef09faf5"
+    ],
     "pushed": false,
     "staged_files": []
   },
-  "updated_at": "2026-12-06T19:41:00+05:30",
+  "updated_at": "2026-12-06T20:57:23+05:30",
   "milestones": [
+    {
+      "id": "M2.3",
+      "title": "Grounded Retrieval Integration into Orchestrator",
+      "status": "VERIFIED_COMPLETE",
+      "verdict": "PASS",
+      "commit_sha": "71aa5e6a68ea393d2af4ec42d6d2abefc2d70fed",
+      "commit_short": "71aa5e6",
+      "parent_commit_sha": "713bd7baf18049ef5f79ec54b2feab878101b31c",
+      "commit_message": "feat(brain): integrate grounded retrieval into orchestrator (M2.3)",
+      "pushed": false,
+      "depends_on": [],
+      "owner": "opencode",
+      "authorized_files": {
+        "brain/knowledge/retriever.py": "f02855d9575a1f952de135a264b5357c719fd66eca37598b79e9eead0776d47c",
+        "brain/knowledge/__init__.py": "4456148d7b8acf3f0a52638162850fff2ad58a00ce075b9edcfa07c692fbcff9",
+        "brain/core/orchestrator.py": "cc6793e19fdc996c6a4c827803c4f1b0e53cd3aab7946321375c568b1175b614",
+        "tests/brain/test_retrieval.py": "f1ff0d13be65103e4f2d07f1196bffb670b5f657388b347914aa92d6ff17e300",
+        "tests/brain/test_prototype.py": "0780c7f9eb3adabeb9427a37d4652e6faf080c01629e10c0e5c0404f69c5af51"
+      },
+      "metrics": {
+        "test_retrieval_passed": 29,
+        "test_prototype_passed": 77,
+        "pytest_brain_working_tree_passed": 251,
+        "pytest_brain_snapshot_collected": 236,
+        "pytest_brain_snapshot_passed": 236,
+        "pytest_offline_passed": 25,
+        "mypy_errors": 0,
+        "compileall_rc": 0,
+        "ruff": "WAIVED_PRE_EXISTING_42_FINDINGS_USER_AUTHORIZED"
+      },
+      "evidence": [
+        "PROJECT_MEMORY/EVIDENCE_INDEX.md (section 5, Group 2)"
+      ],
+      "notes": "No finer-grained M2.3.x sub-milestone specification exists in this graph; recorded at M2.3 granularity to avoid inventing acceptance criteria. Ruff waiver: 42 findings proven pre-existing at HEAD (orchestrator BLE001 unchanged region; test_prototype 41/41 unchanged), user-authorized Option 1, no lint cleanup performed. Clean git-archive snapshot: 236 tests collected/0 errors, 5 module imports OK (GroundedRetriever ImportError resolved). Not pushed."
+    },
+    {
+      "id": "M2.4.6",
+      "title": "Offline Scientific Validation Benchmark",
+      "status": "VERIFIED_COMPLETE",
+      "verdict": "PASS",
+      "commit_sha": "d1a2364924bd377a9ba57c7544da3ba6013f2e92",
+      "commit_short": "d1a2364",
+      "parent_commit_sha": "71aa5e6a68ea393d2af4ec42d6d2abefc2d70fed",
+      "commit_message": "feat(brain): add offline scientific validation benchmark (M2.4.6)",
+      "pushed": false,
+      "depends_on": ["M2.4.17"],
+      "owner": "opencode",
+      "authorized_files": {
+        "brain/science/benchmark.py": "ec6966520973f0a4ee74f2718ff7ead0cc7ebbf0db4fed27bf00115894a2efd2",
+        "tests/brain/test_scientific_benchmark.py": "9c57d270fb9d16745b89d055667e2d9d376b449cdb86d8e46f137f0f5328f89c"
+      },
+      "metrics": {
+        "pytest_benchmark_file_passed": 15,
+        "pytest_brain_passed": 251,
+        "pytest_offline_passed": 25,
+        "mypy_errors": 0,
+        "ruff_status": "PASS",
+        "compileall_rc": 0,
+        "benchmark_total_cases": 32,
+        "benchmark_passed_cases": 32,
+        "benchmark_case_accuracy": 1.0,
+        "benchmark_matched_claims": 38,
+        "benchmark_total_claims": 38,
+        "benchmark_false_supports": 0,
+        "benchmark_false_contraditions": 0,
+        "benchmark_discrepancies": 0,
+        "benchmark_correct_abstentions": 20,
+        "benchmark_incorrect_abstentions": 0,
+        "cli_json_sha256": "c1e9df1e54dddc061ac2454a8ae11d170c117c010b5d35ef9928ba56412d2c20",
+        "cli_json_bytes": 58108,
+        "cli_markdown_sha256": "b406e34cd8e78353f4fd9cfb30c05c8ad4a2a2f37f5bea91fd784e4c8073ffc0",
+        "cli_markdown_bytes": 8236,
+        "cli_determinism": "BYTE_IDENTICAL_WORKING_TREE_AND_SNAPSHOT"
+      },
+      "evidence": [
+        "PROJECT_MEMORY/EVIDENCE_INDEX.md (section 5, Group 3)"
+      ],
+      "notes": "Depends on M2.4.17 because the benchmark evaluates the production EvidenceSupportVerifier and ScientificValidator (imports brain.science.validator / brain.science.verifier). SCIENTIFIC LIMITATION: expected labels are author-derived locked regression labels, NOT independently expert-adjudicated ground truth; 32/32 demonstrates deterministic policy conformance only and is not independent scientific validation. Clean git-archive snapshot: 4 imports OK, 251 tests collected/0 errors, 251 passed + offline 25 passed, CLI hashes byte-identical to working tree. Not pushed."
+    },
     {
       "id": "M2.4.12",
       "title": "Independent Validator Audit (Baseline)",
