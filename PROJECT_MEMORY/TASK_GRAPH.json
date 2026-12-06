@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "repository": {
+    "root": "E:\\CORTEXX-TRANSFORMERS",
+    "excluded_sibling": "E:\\CORTEXX-TRANSFORMER",
+    "branch": "feat/scientific-data-pipeline-sprint-2",
+    "head": "e4574353f6d9221dc201359a7fb52c90ef09faf5",
+    "parent_head": "bc24c99de8005eed74a9d116349fce483d012509",
+    "pushed": false,
+    "staged_files": []
+  },
+  "updated_at": "2026-12-06T19:41:00+05:30",
+  "milestones": [
+    {
+      "id": "M2.4.12",
+      "title": "Independent Validator Audit (Baseline)",
+      "status": "COMPLETED",
+      "depends_on": [],
+      "owner": "historical-audit",
+      "evidence": [
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\ab4bd8f4-67ba-4820-ac45-c4b7bfa3d878\\scratch\\m2412_audit_20261205_185600\\M2.4.12_INDEPENDENT_AUDIT_REPORT.md"
+      ]
+    },
+    {
+      "id": "M2.4.13",
+      "title": "Remediation Design (Wave 1)",
+      "status": "COMPLETED",
+      "depends_on": ["M2.4.12"],
+      "owner": "historical-design",
+      "evidence": [
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\ab4bd8f4-67ba-4820-ac45-c4b7bfa3d878\\scratch\\m2413_design_20261205_191200\\M2.4.13_REMEDIATION_DESIGN.md"
+      ]
+    },
+    {
+      "id": "M2.4.14",
+      "title": "Temperature Normalization & Validator Update",
+      "status": "COMPLETED",
+      "depends_on": ["M2.4.13"],
+      "owner": "historical-impl",
+      "evidence": [
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\ab4bd8f4-67ba-4820-ac45-c4b7bfa3d878\\scratch\\m2414_artifacts_20261205_191700\\M2.4.14_IMPLEMENTATION_REPORT.md"
+      ]
+    },
+    {
+      "id": "M2.4.15",
+      "title": "Independent Validator Audit (Pre-M2.4.17 Baseline)",
+      "status": "COMPLETED",
+      "depends_on": ["M2.4.14"],
+      "owner": "historical-audit",
+      "evidence": [
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\ab4bd8f4-67ba-4820-ac45-c4b7bfa3d878\\scratch\\m2415_independent_audit_20261205_193900\\M2.4.15_INDEPENDENT_AUDIT_REPORT.md"
+      ]
+    },
+    {
+      "id": "M2.4.16",
+      "title": "Unified Scientific Validator Remediation Design",
+      "status": "COMPLETED",
+      "depends_on": ["M2.4.15"],
+      "owner": "historical-design",
+      "evidence": [
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\ab4bd8f4-67ba-4820-ac45-c4b7bfa3d878\\scratch\\m2416_remediation_design_20261205_194900\\M2.4.16_REMEDIATION_DESIGN.md"
+      ]
+    },
+    {
+      "id": "M2.4.17",
+      "title": "Unified Scientific Validator Remediation Implementation & Verification",
+      "status": "VERIFIED_COMPLETE",
+      "verdict": "PASS",
+      "commit_sha": "e4574353f6d9221dc201359a7fb52c90ef09faf5",
+      "commit_short": "e457435",
+      "parent_commit_sha": "bc24c99de8005eed74a9d116349fce483d012509",
+      "commit_message": "feat(brain): complete M2.4.17 scientific validator remediation",
+      "pushed": false,
+      "depends_on": ["M2.4.16"],
+      "owner": "antigravity-teamwork-gen3",
+      "authorized_files": {
+        "brain/science/ir.py": "26ddefaa4f7323753f6b90df8981784398afda72633ad84972116eeb150f596e",
+        "brain/science/measurements.py": "0dba7c67d9a79f779c8900cefbb00c9124ba9878035ac4f58df2aef6431c37c1",
+        "brain/science/decompose.py": "5aaca6604e81a083bc2580465b49449c48b3d10eda3619c9881f99692fedb523",
+        "brain/science/alignment.py": "ee5ab607690cb3bddf791b64dbf7e095107fd92ecb3e518cf720b8d3361ae214",
+        "brain/science/verifier.py": "e12d22dd05ff793ca7d2a0ce5f8fe103c7835057a970da07397f8f63c6ed62d2",
+        "brain/science/validator.py": "629997e999e4bf30bf12bcba10ae42c0397ce22d4765702a9c6123d3d42ab18e",
+        "tests/brain/test_validation.py": "f5b36da616926214f93effe18f0edeb6d6021e9e3373f27c39a190df5096af16"
+      },
+      "metrics": {
+        "pytest_total_passed": 412,
+        "pytest_brain_passed": 251,
+        "pytest_offline_passed": 25,
+        "pytest_neo_passed": 136,
+        "mypy_errors": 0,
+        "ruff_status": "PASS",
+        "compileall_rc": 0,
+        "cli_determinism": "BYTE_IDENTICAL",
+        "sec_01_to_08": "8/8 PASS",
+        "m2415_cases": 160,
+        "m2415_claims": 213,
+        "m2415_validator_exact_match": 209,
+        "m2415_verifier_exact_match": 208,
+        "m2415_false_supports": 0,
+        "m2415_false_partial_on_negative": 0,
+        "m2415_false_contradictions": 0,
+        "m2415_runtime_crashes": 0,
+        "m2415_false_negatives": 3,
+        "m2415_false_negative_ids": ["H15-POS-07a", "H15-REL-02b", "H15-PRV-10a"],
+        "m2415_intentional_role_swap_abstention_ids": ["H15-CAU-03a"],
+        "cold_median_ms": 1.979,
+        "cold_peak_tracemalloc_mb": 5.5088,
+        "warm_median_ms": 0.2372
+      },
+      "evidence": [
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\be77cad3-35bf-4e06-80c2-7b18504a36f0\\m2417_artifacts\\M2.4.17_IMPLEMENTATION_REPORT.md",
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\be77cad3-35bf-4e06-80c2-7b18504a36f0\\m2417_artifacts\\m2417_final_integrity_manifest.json",
+        "C:\\Users\\fix\\.gemini\\antigravity\\scratch\\teamwork\\ecb778da-33b0-462e-8be9-3e3866dd0d21\\.agents\\teamwork\\teamwork_orchestrator_1_gen3\\GATE_RESULT.md",
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\be77cad3-35bf-4e06-80c2-7b18504a36f0\\m2417_artifacts\\gate2_review_core.md",
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\be77cad3-35bf-4e06-80c2-7b18504a36f0\\m2417_artifacts\\gate2_review_verifier_tests.md",
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\be77cad3-35bf-4e06-80c2-7b18504a36f0\\m2417_artifacts\\challenger_eval\\m2415_blind_audit.json",
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\be77cad3-35bf-4e06-80c2-7b18504a36f0\\m2417_artifacts\\challenger_eval\\historical_replays.json",
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\be77cad3-35bf-4e06-80c2-7b18504a36f0\\m2417_artifacts\\challenger_eval\\security_and_boundary_probes.json",
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\be77cad3-35bf-4e06-80c2-7b18504a36f0\\m2417_artifacts\\challenger_eval\\extra_boundary_probes.json",
+        "C:\\Users\\fix\\.gemini\\antigravity\\brain\\be77cad3-35bf-4e06-80c2-7b18504a36f0\\m2417_artifacts\\challenger_eval\\performance_results.json"
+      ]
+    },
+    {
+      "id": "M2.4.18",
+      "title": "Independent Unseen Holdout Evaluation",
+      "status": "NOT_STARTED",
+      "depends_on": ["M2.4.17"],
+      "owner": "UNASSIGNED_AWAITING_AUTHORIZATION",
+      "evidence": [],
+      "notes": "Reserved independent holdout evaluation; do not expose holdout data to M2.4.17 workers or start without explicit user authorization."
+    }
+  ]
+}
