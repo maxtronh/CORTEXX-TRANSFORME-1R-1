@@ -39,7 +39,7 @@
   - `python -m brain.science.benchmark --format json` (x2) -> byte-identical (`58,108` bytes)
   - `python -m brain.science.benchmark --format markdown` (x2) -> byte-identical (`8,236` bytes)
 - **Gate 1 & Gate 2 Independent Verdicts:**
-  - Gate 1 (`GATE_RESULT.md`): `PASS`
+  - Gate 1 (`GATE_RESULT.md`): `PASS` (historical verdict recorded at M2.4.17 time; report is external to this repository — recorded path in `EVIDENCE_INDEX.md` §4; existence/contents `UNKNOWN`, not re-verified)
   - Gate 2 Core Reviewer (`gate2_review_core.md`): `PASS`
   - Gate 2 Verifier & Tests Reviewer (`gate2_review_verifier_tests.md`): `PASS`
   - Gate 2 Challenger (`challenger_eval/`): `PASS` (Phase 1 offline audit + Phase 2 isolated performance)

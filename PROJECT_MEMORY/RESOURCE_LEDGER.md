@@ -15,7 +15,7 @@ During M2.4.17 Teamwork execution (`ecb778da-33b0-462e-8be9-3e3866dd0d21`):
 2. **Incident Window 2 (Gen 2 Orchestrator `ef1fdf7e`) & Server Restart:**
    - Repeated `RESOURCE_EXHAUSTED (code 429)` notifications observed from `2026-12-06T08:04:06Z` through `2026-12-06T09:09:45Z` immediately after Test Writer M4 (`47e755d8`) updated `tests/brain/test_validation.py`.
    - Host server restart notice observed at `2026-12-06T13:38:34Z` (stopped background tasks).
-   - **Recovery:** Resumed on user `continue working` command; Teamwork Lead spawned Gen 3 orchestrator (`be77cad3`) at `2026-12-06T13:40:27Z`, which completed all Challenger repairs, Gate 1 (`GATE_RESULT.md`), Gate 2 independent reviews, and `M2.4.17_IMPLEMENTATION_REPORT.md`.
+   - **Recovery:** Resumed on user `continue working` command; Teamwork Lead spawned Gen 3 orchestrator (`be77cad3`) at `2026-12-06T13:40:27Z`, which completed all Challenger repairs, Gate 1 (`GATE_RESULT.md`), Gate 2 independent reviews, and `M2.4.17_IMPLEMENTATION_REPORT.md`. (F-B: both narrative reports are external to this repository — recorded paths in `EVIDENCE_INDEX.md` §4; existence at those paths and contents `UNKNOWN`, not re-verified.)
 
 ## 3. Host Environment Resource Notes
 

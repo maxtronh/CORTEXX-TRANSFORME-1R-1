@@ -17,7 +17,7 @@
 - The five Memory Graph documents were committed in `8fb14cb`.
 - Commit message: `docs: reconcile project memory after M2.3 and M2.4.6`.
 - Commit is local and has not been pushed.
-- Three subsequent documentation corrections remain unstaged in PROJECT_STATE.md, HANDOVER.md and AGENT_STATE.json; 10 untracked scratch files preserved untouched.
+- The three subsequent documentation corrections (`PROJECT_STATE.md`, `HANDOVER.md`, `AGENT_STATE.json`) were later committed together with this F1 correction in `ccdf07d640707ae2c298f584ab3e712ef4895cc5` (`docs: finalize memory graph post-commit corrections`); 10 untracked scratch files remain preserved untouched.
 
 ## 2. M2.4.17 File SHA-256 Hash Manifest
 
@@ -36,7 +36,7 @@ Protected Untouched Contracts:
 - `brain/models/result.py`: `a4b80db33b7ef00a51c8fb0c0be560a41496d4afafd0ade1f150d202533011f8`
 - `brain/science/benchmark.py`: `ec6966520973f0a4ee74f2718ff7ead0cc7ebbf0db4fed27bf00115894a2efd2`
 
-## 3. Executed Verification Commands & Results (`GATE_RESULT.md`)
+## 3. Executed Verification Commands & Results (`GATE_RESULT.md` — narrative report external to this repository; availability `UNKNOWN`, see §4)
 
 | Check | Exact Command | Exit Code | Result |
 |---|---|---|---|
@@ -50,6 +50,8 @@ Protected Untouched Contracts:
 | CLI determinism (MD x2) | `python -m brain.science.benchmark --format markdown` | `0` / `0` | Byte-identical `8,236` bytes (`b406e34cd8e78353f4fd9cfb30c05c8ad4a2a2f37f5bea91fd784e4c8073ffc0`) |
 
 ## 4. External Reports, Audits & Backups
+
+> **Evidence reconciliation (2026-12-06, findings F-A/F-B):** `M2.4.17_IMPLEMENTATION_REPORT.md` and `GATE_RESULT.md` are narrative reports recorded below at paths **external to this repository**. Their existence at those recorded paths and their contents are **`UNKNOWN`** — not verified: external locations are outside the authorized search scope of the reconciliation task (no external access performed), and neither file was ever committed to git (verified via `git rev-list --all --objects`, no match). **Independently verifiable evidence** for M2.4.17 does not depend on these reports: it is the git/blob SHA-256 manifest in §2 and the exact commands/exit codes/results in §3.
 
 - **M2.4.17 Final Implementation Report:** `C:\Users\fix\.gemini\antigravity\brain\be77cad3-35bf-4e06-80c2-7b18504a36f0\m2417_artifacts\M2.4.17_IMPLEMENTATION_REPORT.md`
 - **M2.4.17 Final Integrity Manifest:** `C:\Users\fix\.gemini\antigravity\brain\be77cad3-35bf-4e06-80c2-7b18504a36f0\m2417_artifacts\m2417_final_integrity_manifest.json`
