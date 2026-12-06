@@ -3,26 +3,77 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Protocol, runtime_checkable
 
+from ..knowledge.retriever import RetrievalResult
 from ..models.adapters.echo import EchoAdapter
 from ..models.registry import ModelRegistry
-from ..models.result import ModelRequest, ModelResponse
+from ..models.result import DraftClaim, EvidenceDescriptor, ModelRequest, ModelResponse
 from ..models.routing import select_provider
+from ..science.claims import ClaimStatus, ValidationResult
 from .clock import Clock, FixedClock, UTCClock
 from .config import BrainSettings, get_settings
-from .contracts import QueryRequest, to_json_value
+from .contracts import QueryContext, QueryRequest, to_json_value
 from .errors import CapabilityNotFound, PermissionDenied
 from .router import CapabilityRouter
+
+
+@runtime_checkable
+class RetrieverProtocol(Protocol):
+    """Minimal retrieval dependency contract for ``ScientificBrain``."""
+
+    def retrieve(
+        self,
+        query: str,
+        context: QueryContext,
+        *,
+        top_k: int = 5,
+        min_score: float | None = None,
+    ) -> RetrievalResult: ...
+
+
+@runtime_checkable
+class ValidatorProtocol(Protocol):
+    """Minimal scientific claim validation contract for ``ScientificBrain``."""
+
+    def validate(
+        self,
+        drafts: Sequence[DraftClaim],
+        evidence: Sequence[EvidenceDescriptor],
+        *,
+        is_forecast: bool = False,
+        extra_limitations: Sequence[str] = (),
+    ) -> ValidationResult: ...
+
+
+def _format_validated_answer(validation: ValidationResult) -> str:
+    """Format a safe answer strictly from supported or partially supported claims."""
+    grounded = [
+        claim
+        for claim in validation.claims
+        if claim.status in (ClaimStatus.SUPPORTED, ClaimStatus.PARTIALLY_SUPPORTED)
+    ]
+    segments = [f"[{claim.kind.value}] {claim.text}" for claim in grounded]
+    summary = " ".join(segments)
+    if validation.is_forecast:
+        summary = f"[Forecast] {summary}"
+    omitted = validation.unsupported_count + validation.insufficient_count
+    if omitted > 0:
+        summary = (
+            f"{summary} ({omitted} unverified claim(s) omitted from supported summary.)"
+        )
+    return summary
+
 
 @dataclass
 class QueryResult:
     """Transport-neutral result of one brain query."""
 
     response: Any
-    evaluation: Any = None
+    evaluation: ValidationResult | None = None
     evidence_ids: tuple[str, ...] = ()
     audit_event_ids: tuple[str, ...] = ()
 
@@ -40,6 +91,7 @@ class QueryResult:
                 resp_val = to_json_value(self.response)
         except (TypeError, ValueError):
             resp_val = str(self.response)
+        eval_val: Any
         try:
             if self.evaluation is None:
                 eval_val = None
@@ -65,8 +117,8 @@ class ScientificBrain:
         models: Any = None,
         tools: Any = None,
         executor: Any = None,
-        retriever: Any = None,
-        validator: Any = None,
+        retriever: RetrieverProtocol | None = None,
+        validator: ValidatorProtocol | None = None,
         audit: Any = None,
         settings: BrainSettings | None = None,
         clock: Clock | None = None,
@@ -75,8 +127,8 @@ class ScientificBrain:
         self.models = models
         self.tools = tools
         self.executor = executor
-        self.retriever = retriever
-        self.validator = validator
+        self.retriever: RetrieverProtocol | None = retriever
+        self.validator: ValidatorProtocol | None = validator
         self.audit = audit
         self.settings = settings if settings is not None else get_settings()
         self.clock = clock if clock is not None else UTCClock()
@@ -162,8 +214,28 @@ class ScientificBrain:
             else str(request.context.privacy)
         )
 
+        # M2.3: retrieve grounded evidence if a retriever is configured
+        retrieval: RetrievalResult | None = None
+        evidence: tuple[EvidenceDescriptor, ...] = ()
+        evidence_ids: tuple[str, ...] = ()
+        if self.retriever is not None:
+            effective_top_k = min(
+                request.top_k,
+                request.context.max_evidence,
+                self.settings.max_top_k,
+            )
+            retrieval = self.retriever.retrieve(
+                request.question,
+                request.context,
+                top_k=effective_top_k,
+                min_score=self.settings.min_evidence_score,
+            )
+            evidence = retrieval.evidence
+            evidence_ids = tuple(item.id for item in evidence)
+
         # M1: consult the route's configured adapter if available (unvalidated draft stays internal)
         adapter = None
+        limitations: tuple[str, ...] = ()
         if self.models is not None and hasattr(self.models, "select"):
             adapter = select_provider(self.models, list(spec.provider_names), cap_str)
 
@@ -177,6 +249,7 @@ class ScientificBrain:
                 try:
                     req = ModelRequest(
                         prompt=request.question,
+                        evidence=evidence,
                         seed=self.settings.echo_seed,
                         capability=cap_str,
                         project_id=request.context.project_id,
@@ -184,7 +257,18 @@ class ScientificBrain:
                     )
                     self._last_draft = adapter.complete(req)
                     outcome = "ok"
-                    limitations = ("M1: adapter consulted, validation not yet implemented.",)
+                    if retrieval is None:
+                        limitations = (
+                            "M1: adapter consulted, validation not yet implemented.",
+                        )
+                    elif not evidence_ids:
+                        limitations = (
+                            "M2: no supporting evidence found; abstained.",
+                        )
+                    else:
+                        limitations = (
+                            "M2: evidence retrieved and passed to adapter; scientific validation not yet implemented.",
+                        )
                 except (ValueError, TypeError, RuntimeError, OSError) as exc:
                     logging.getLogger("brain.core.orchestrator").warning(
                         "Adapter execution failed: %s", type(exc).__name__
@@ -193,30 +277,91 @@ class ScientificBrain:
                     limitations = ("M1: adapter failed.",)
         else:
             outcome = "ok"
-            limitations = ("M1: no adapter available.",)
+            if retrieval is not None and not evidence_ids:
+                limitations = ("M2: no supporting evidence found; abstained.",)
+            else:
+                limitations = ("M1: no adapter available.",)
 
-        answer = (
-            "M0: capability routed; M1 adapter draft recorded, validation not yet implemented."
-            if self._last_draft is not None
-            else "M0: capability routed, full pipeline not yet implemented."
-        )
+        # M2.4: invoke scientific validator only when configured and a draft exists
+        validation: ValidationResult | None = None
+        if self.validator is not None and self._last_draft is not None:
+            validation = self.validator.validate(self._last_draft.claims, evidence)
+
+        if validation is not None:
+            claims = validation.claims
+            abstained = validation.abstained
+            limitations = validation.limitations
+            contradictions = validation.contradictions
+            is_forecast = validation.is_forecast
+            if validation.abstained:
+                outcome = "abstained"
+                answer = (
+                    validation.abstention_reason
+                    or "Abstaining: scientific validation could not ground an unqualified answer."
+                )
+            else:
+                outcome = "ok"
+                answer = _format_validated_answer(validation)
+        else:
+            claims = ()
+            abstained = True
+            contradictions = ()
+            is_forecast = False
+            if retrieval is not None and not evidence_ids:
+                answer = "M0: capability routed; no matching evidence found, abstained."
+            elif retrieval is not None and evidence_ids and self._last_draft is not None:
+                answer = (
+                    "M0: capability routed; M2 evidence retrieved and draft recorded, validation not yet implemented."
+                )
+            elif self._last_draft is not None:
+                answer = (
+                    "M0: capability routed; M1 adapter draft recorded, validation not yet implemented."
+                )
+            else:
+                answer = "M0: capability routed, full pipeline not yet implemented."
+
         response = _M0Response(
             answer=answer,
-            claims=(),
-            abstained=True,
+            claims=claims,
+            abstained=abstained,
             limitations=limitations,
-            contradictions=(),
-            is_forecast=False,
+            contradictions=contradictions,
+            is_forecast=is_forecast,
             capability=cap_str,
             project_id=request.context.project_id,
         )
-        result = QueryResult(response=response, evaluation=None, evidence_ids=(), audit_event_ids=())
+        result = QueryResult(
+            response=response,
+            evaluation=validation,
+            evidence_ids=evidence_ids,
+            audit_event_ids=(),
+        )
+        audit_fields: dict[str, Any] = {"capability": cap_str}
+        if retrieval is not None:
+            audit_fields["evidence_count"] = len(evidence_ids)
+            audit_fields["filtered_by_privacy"] = retrieval.diagnostics.filtered_by_privacy
+            audit_fields["filtered_by_provenance"] = retrieval.diagnostics.filtered_by_provenance
+            audit_fields["filtered_by_project"] = retrieval.diagnostics.filtered_by_project
+            audit_fields["duplicates_suppressed"] = retrieval.diagnostics.duplicates_suppressed
+        if validation is not None:
+            audit_fields["validated"] = True
+            audit_fields["abstained"] = validation.abstained
+            audit_fields["is_forecast"] = validation.is_forecast
+            audit_fields["verified_evidence_ids"] = validation.verified_evidence_ids
+            audit_fields["contradiction_refs"] = validation.contradictions
+            audit_fields["claim_counts"] = {
+                "supported": validation.supported_count,
+                "partial": validation.partial_count,
+                "contradicted": validation.contradicted_count,
+                "unsupported": validation.unsupported_count,
+                "insufficient": validation.insufficient_count,
+            }
         self._emit(
             "query",
             request,
-            {"capability": cap_str},
+            audit_fields,
             outcome,
-            (),
+            evidence_ids,
         )
         return result
 
@@ -237,9 +382,18 @@ class _M0Response:
     abstained: bool = True
 
     def to_dict(self) -> dict[str, Any]:
-        return {k: v for k, v in self.__dict__.items() if not k.startswith("_")}
+        return {
+            k: to_json_value(v)
+            for k, v in self.__dict__.items()
+            if not k.startswith("_")
+        }
 
-def build_offline_brain(clock=None, settings=None, include_corpus=True):
+def build_offline_brain(
+    clock=None,
+    settings=None,
+    include_corpus=True,
+    validator=None,
+):
     """Construct the fully offline M0 brain with deterministic components."""
     if clock is None:
         clock = FixedClock(datetime(2026, 1, 1, tzinfo=UTC))
@@ -256,7 +410,7 @@ def build_offline_brain(clock=None, settings=None, include_corpus=True):
         tools=None,
         executor=None,
         retriever=None,
-        validator=None,
+        validator=validator,
         audit=None,
         settings=settings,
         clock=clock,

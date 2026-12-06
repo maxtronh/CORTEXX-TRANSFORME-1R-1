@@ -1241,3 +1241,48 @@ class TestM1Remediation:
         assert result.abstained() is True
         assert brain.last_draft() is None
         assert any(e.get("outcome") == "denied" for e in events)
+
+
+class TestValidatorProtocolAndLegacyCompatibility:
+    @pytest.mark.offline
+    def test_validator_absent_preserves_exact_legacy_m0_behavior(self):
+        brain_none = build_offline_brain()
+        assert brain_none.validator is None
+
+        req = QueryRequest(
+            question="What is Eros?",
+            capability=Capability.GENERAL_QA,
+            context=QueryContext(project_id="07-neo"),
+        )
+        res = brain_none.query(req)
+        assert res.abstained() is True
+        assert res.evaluation is None
+        assert res.response.claims == ()
+        assert res.response.contradictions == ()
+        assert res.response.is_forecast is False
+        assert res.answer().startswith("M0:")
+        assert brain_none.last_draft() is not None
+
+    @pytest.mark.offline
+    def test_validator_protocol_and_offline_socket_block_with_validator(self):
+        from brain.core.orchestrator import ValidatorProtocol
+        from brain.science import ScientificValidator, ValidationResult
+
+        validator = ScientificValidator()
+        assert isinstance(validator, ValidatorProtocol)
+
+        def blocked_socket(*args, **kwargs):
+            raise RuntimeError("network access blocked")
+
+        with patch("socket.socket", blocked_socket):
+            brain = build_offline_brain(validator=validator)
+            req = QueryRequest(
+                question="What is synthetic asteroid 433 Eros diameter?",
+                capability=Capability.GENERAL_QA,
+                context=QueryContext(project_id="07-neo"),
+            )
+            res = brain.query(req)
+            assert isinstance(res.evaluation, ValidationResult)
+            assert res.abstained() is True
+            assert res.evaluation.abstained is True
+            assert res.evaluation.abstention_reason is not None
