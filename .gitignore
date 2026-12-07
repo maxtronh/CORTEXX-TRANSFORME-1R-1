@@ -20,3 +20,10 @@ data/interim/
 *.gz
 .DS_Store
 Thumbs.db
+
+# dashboard apps: generated build artifacts (additive; do not overwrite rules above)
+node_modules/
+apps/dashboard-web/dist/
+dist/
+*.egg-info/
+apps/dashboard-api/build/
