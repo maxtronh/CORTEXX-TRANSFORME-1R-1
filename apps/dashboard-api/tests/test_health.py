@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from fastapi.testclient import TestClient
+
 from app.main import app, create_app
 from app.schemas.health import HealthResponse
-from fastapi.testclient import TestClient
 
 client = TestClient(app)
 

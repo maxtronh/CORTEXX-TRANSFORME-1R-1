@@ -8,7 +8,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from app.schemas.overview import (
     OverviewApiInfo,
@@ -94,7 +94,7 @@ def read_git_state(repo_root: Path) -> GitState | None:
 def _freshness(snapshot_head: str | None, current_head: str | None) -> OverviewFreshness:
     if snapshot_head is None or current_head is None:
         return OverviewFreshness(state="unknown", current_head=current_head)
-    state = "current" if snapshot_head == current_head else "stale"
+    state: Literal["current", "stale"] = "current" if snapshot_head == current_head else "stale"
     return OverviewFreshness(state=state, current_head=current_head)
 
 
@@ -108,7 +108,14 @@ def _parse_milestones(raw: Any) -> list[OverviewMilestone] | None:
         milestone_id = item.get("id")
         title = item.get("title")
         status = item.get("status")
-        if not all(isinstance(value, str) and value.strip() for value in (milestone_id, title, status)):
+        if (
+            not isinstance(milestone_id, str)
+            or not milestone_id.strip()
+            or not isinstance(title, str)
+            or not title.strip()
+            or not isinstance(status, str)
+            or not status.strip()
+        ):
             return None
         verdict = item.get("verdict")
         if verdict is not None and not isinstance(verdict, str):
