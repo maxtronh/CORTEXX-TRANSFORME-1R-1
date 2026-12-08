@@ -78,6 +78,10 @@ test('OverviewView renders evidence-backed success data', () => {
   assert.match(html, /0\.1\.0-test/);
   assert.match(html, /feat\/test/);
   assert.match(html, /376249e/);
+  assert.match(
+    html,
+    /Full HEAD: <code>376249e27dd53e8c38435277a13ba74bc47ab862<\/code>/,
+  );
   assert.match(html, /Stale snapshot/);
   assert.match(html, /d1a2364/);
   assert.match(html, /8 registered/);

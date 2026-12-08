@@ -88,6 +88,13 @@ main:focus { outline: none; }
 .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
 .card__title { margin: 0 0 0.6rem; font-size: 1rem; }
 .card__list { margin: 0; padding-left: 1.1rem; color: var(--text-dim); display: flex; flex-direction: column; gap: 0.3rem; }
+/* Long card values (full HEAD, source paths) must wrap rather than enlarge the card. */
+.card code { overflow-wrap: break-word; overflow-wrap: anywhere; }
+/* Browsers without overflow-wrap:anywhere (Safari <15.4) need break-all to
+   lower min-content, otherwise the full SHA can still widen the card. */
+@supports not (overflow-wrap: anywhere) {
+  .card code { word-break: break-all; }
+}
 
 .notice { background: var(--bg-elev); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 0.9rem 1rem; color: var(--text-dim); }
 
@@ -102,8 +109,9 @@ main:focus { outline: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Button */
-.button { display: inline-block; background: var(--bg-elev-2); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0.9rem; text-decoration: none; }
+.button { display: inline-block; background: var(--bg-elev-2); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0.9rem; text-decoration: none; cursor: pointer; }
 .button:hover { border-color: var(--accent); }
+.button:disabled { cursor: not-allowed; }
 
 /* Responsive */
 @media (max-width: 768px) {
@@ -137,6 +145,7 @@ main:focus { outline: none; }
 @keyframes skeleton-pulse { 0%,100% { opacity:0.55; } 50% { opacity:0.9; } }
 @media (prefers-reduced-motion: reduce) { .skeleton__line { animation:none; } }
 
+.table-scroll { max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; }
 .table { width:100%; border-collapse:collapse; font-size:0.9rem; }
 .table__caption { text-align:left; color:var(--text-dim); padding:0.4rem 0; }
 .table th, .table td { text-align:left; padding:0.5rem 0.6rem; border-bottom:1px solid var(--border); }

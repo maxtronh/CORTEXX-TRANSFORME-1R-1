@@ -66,6 +66,39 @@ test('Table has caption + scope=col + scope=row + stable keys (no duplicates)', 
   // header keys are positional + value; no React duplicate-key output in string
 });
 
+test('Table provides a keyboard-focusable scroll region without changing table semantics', () => {
+  const html = renderToString(
+    <Table
+      caption="Wide table"
+      headers={['A', 'B']}
+      rows={[{ cells: ['x', 'y'], rowHeader: true, key: 'r1' }]}
+    />,
+  );
+  assert.match(html, /class="table-scroll"/);
+  assert.match(html, /role="region"/);
+  assert.match(html, /aria-label="Wide table"/);
+  assert.match(html, /tabindex="0"/i);
+  assert.match(html, /<div class="table-scroll"[^>]*><table class="table">/);
+  assert.match(html, /<\/table><\/div>$/);
+  assert.match(html, /<caption[^>]*>Wide table<\/caption>/);
+  assert.match(html, /scope="col"/);
+  assert.match(html, /scope="row"/);
+});
+
+test('Table gives empty or whitespace captions a fallback accessible name', () => {
+  for (const caption of ['', '   ']) {
+    const html = renderToString(<Table caption={caption} rows={[{ cells: ['x'] }]} />);
+    assert.match(html, /aria-label="Scrollable data table"/);
+    assert.doesNotMatch(html, /<caption/);
+  }
+});
+
+test('Table gives a captionless scroll region a fallback accessible name', () => {
+  const html = renderToString(<Table rows={[{ cells: ['x'] }]} />);
+  assert.match(html, /aria-label="Scrollable data table"/);
+  assert.doesNotMatch(html, /<caption/);
+});
+
 test('Dialog (open) has role=dialog, aria-modal, labelledby, describedby, tabIndex=-1, close button', () => {
   const html = renderToString(
     <Dialog open title="T" description="D" onClose={() => {}}>body</Dialog>,
