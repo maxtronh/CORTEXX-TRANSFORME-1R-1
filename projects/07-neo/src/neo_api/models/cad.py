@@ -1,6 +1,6 @@
 """Pydantic v2 models for JPL Close Approach Data API request and response."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -48,16 +48,16 @@ class CADRequest(BaseModel):
 
     @field_validator("sort", mode="before")
     @classmethod
-    def validate_sort(cls, value: Any) -> str | None:
+    def validate_sort(cls, value: object) -> str | None:
         if value is None:
             return None
         if not isinstance(value, str):
             raise ValueError("CAD sort key must be a string")
-        value = value.strip()
-        sort_key = value[1:] if value.startswith("-") else value
+        normalized: str = value.strip()
+        sort_key = normalized[1:] if normalized.startswith("-") else normalized
         if sort_key not in {"date", "dist", "dist-min", "v-inf", "v-rel", "h", "object"}:
-            raise ValueError(f"Unsupported CAD sort key: {value}")
-        return value
+            raise ValueError(f"Unsupported CAD sort key: {normalized}")
+        return normalized
 
     @model_validator(mode="after")
     def validate_pagination(self) -> "CADRequest":
@@ -193,7 +193,10 @@ class CADResponse(BaseModel):
     limit_from: int | None = Field(default=None, description="Pagination start index")
 
     api_version: str = Field(default="unknown", description="API version from response")
-    request_timestamp: datetime = Field(default_factory=datetime.utcnow, description="When the request was made")
+    request_timestamp: datetime = Field(
+        default_factory=lambda: datetime.now(UTC),
+        description="When the request was made",
+    )
     request_params: dict[str, Any] = Field(default_factory=dict, description="Parameters used in the request")
 
     def model_post_init(self, __context: Any) -> None:

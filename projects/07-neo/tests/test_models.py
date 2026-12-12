@@ -1,15 +1,37 @@
 """Tests for NEO Analytics models."""
 
+from datetime import timedelta
+
 import pytest
 from pydantic import ValidationError
 
 from neo_api.models.cad import CADRequest, CADResponse, CloseApproach
-from neo_api.models.sbdb import SBDBRequest, SBDBResponse
+from neo_api.models.sbdb import SBDBOrbit, SBDBRequest, SBDBResponse
 
 
 @pytest.mark.offline
 class TestSBDBModels:
     """Test SBDB models."""
+
+    def test_sbdb_orbit_class_mapping(self):
+        result = SBDBOrbit.model_validate({"class": {"code": "AMO", "name": "Amor"}})
+
+        assert result.class_ == "AMO"
+
+    def test_sbdb_orbit_class_falls_back_to_name(self):
+        result = SBDBOrbit.model_validate({"class": {"name": "Amor"}})
+
+        assert result.class_ == "Amor"
+
+    def test_sbdb_orbit_class_rejects_non_string_values(self):
+        with pytest.raises(ValidationError, match="SBDB orbit class must be a string"):
+            SBDBOrbit.model_validate({"class": 42})
+
+    def test_sbdb_request_timestamp_is_aware_utc(self):
+        timestamp = SBDBResponse().request_timestamp
+
+        assert timestamp.tzinfo is not None
+        assert timestamp.utcoffset() == timedelta(0)
 
     def test_sbdb_request_params(self):
         req = SBDBRequest(sstr="433", phys_par=True, ca=True)
@@ -77,6 +99,12 @@ class TestSBDBModels:
 @pytest.mark.offline
 class TestCADModels:
     """Test CAD models."""
+
+    def test_cad_request_timestamp_is_aware_utc(self):
+        timestamp = CADResponse().request_timestamp
+
+        assert timestamp.tzinfo is not None
+        assert timestamp.utcoffset() == timedelta(0)
 
     def test_cad_request_params(self):
         req = CADRequest(

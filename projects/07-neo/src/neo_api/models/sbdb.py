@@ -1,7 +1,7 @@
 """Pydantic v2 models for JPL SBDB API request and response."""
 
 import builtins
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -121,10 +121,18 @@ class SBDBOrbit(BaseModel):
 
     @field_validator("class_", mode="before")
     @classmethod
-    def parse_class(cls, v: Any) -> str | None:
+    def parse_class(cls, v: object) -> str | None:
+        candidate: object = v
         if isinstance(v, dict):
-            return v.get("code") or v.get("name")
-        return v
+            candidate = v.get("code") or v.get("name")
+
+        if candidate is None:
+            return None
+
+        if isinstance(candidate, str):
+            return candidate
+
+        raise ValueError("SBDB orbit class must be a string")
 
 
 class SBDBPhysical(BaseModel):
@@ -239,7 +247,7 @@ class SBDBResponse(BaseModel):
     list_: builtins.list[dict[str, Any]] = Field(default_factory=list, alias="list")
 
     api_version: str = Field(default="unknown")
-    request_timestamp: datetime = Field(default_factory=datetime.utcnow)
+    request_timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     request_params: dict[str, Any] = Field(default_factory=dict)
 
     @property

@@ -1,7 +1,8 @@
 """Base HTTP client for NEO Analytics API with timeouts, retries, and provenance tracking."""
 
 import time
-from typing import Any, Generic, TypeVar
+from types import TracebackType
+from typing import Any, Generic, Self, TypeVar
 from urllib.parse import urljoin
 
 import httpx
@@ -45,13 +46,18 @@ class BaseClient(Generic[T]):
             follow_redirects=True,
         )
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         self.close()
 
-    def close(self):
+    def close(self) -> None:
         """Close the HTTP client."""
         self._client.close()
 
