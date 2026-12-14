@@ -105,6 +105,24 @@ The 20 PR #7 manifests all passed structural consistency validation; this does n
 
 The changed Markdown link check runs in the workflow when documentation changes. It does not silently waive broken links in changed files. Existing unrelated documentation links are not rewritten as part of this CI-only change.
 
+## GitHub-hosted CI result and blocker
+
+The manually dispatched GitHub Actions run [49400123435](https://github.com/maxtronh/CORTEXX-TRANSFORMER-1/actions/runs/49400123435) completed with an overall **failure**:
+
+| Job | Result |
+|---|---|
+| Repository metadata and safety | PASS |
+| Wildfire tests (Python 3.12) | PASS |
+| Security tests (Python 3.12) | PASS |
+| NEO tests (Python 3.11) | BLOCKED — 50 passed, 1 failed |
+| NEO tests (Python 3.12) | BLOCKED — 50 passed, 1 failed |
+
+Both NEO jobs fail the existing `tests/test_cli.py::TestCLI::test_sbdb_help` assertion. The test expects the literal substring `--des`; GitHub Actions captured ANSI-styled help output where color escape sequences split the option text, so that assertion fails. NEO package installation and compilation succeeded on both Python versions. Ruff and Mypy steps were skipped after pytest failed.
+
+The same NEO suite passed locally on Python 3.12.3 (51 passed), so the failure is specific to the GitHub runner's captured CLI output. This report does not change the test or application behavior. Per the milestone instruction, implementation stops here pending owner direction on this existing test portability blocker.
+
+The pull-request-triggered Actions run [49400050457](https://github.com/maxtronh/CORTEXX-TRANSFORMER-1/actions/runs/49400050457) concluded `action_required`; `gh pr checks` showed only CodeRabbit `skipping`, not the workflow jobs. The manual run is available on the Actions page, but its results were not attached as PR checks. Repository-owner approval/configuration is required to enable the PR-triggered run and make those checks visible on the PR.
+
 ## Workflow behavior and safety
 
 - CI is triggered for pull requests targeting `main`, pushes to `main`, and manual dispatch.
@@ -128,7 +146,8 @@ The changed Markdown link check runs in the workflow when documentation changes.
 | Secret-pattern and raw-data exclusions | PASS locally on the changed files and tracked baseline |
 | No live provider tests in normal CI | PASS by workflow design |
 | No dataset or credential added | PASS by diff review and local scan |
-| GitHub Actions results visible on PR | PENDING PR workflow run |
-| NEO Python 3.11 test result | PENDING PR workflow run |
+| GitHub Actions result | BLOCKED: manual run failed the NEO CLI help test; PR event requires action approval |
+| NEO Python 3.11 test result | BLOCKED: 50 passed, 1 failed (`test_sbdb_help`) |
+| NEO Python 3.12 GitHub test result | BLOCKED: 50 passed, 1 failed (`test_sbdb_help`) |
 
-The PR must remain unmerged until its GitHub Actions checks complete. If GitHub does not start workflows for this repository or reports an environment/setup failure, treat that as a CI activation blocker; do not report the checks as passed based only on local runs.
+The PR remains open and unmerged. Do not report the CI suite as passing. Further changes to the NEO test or output environment require owner direction because package tests exposed an existing portability failure.
