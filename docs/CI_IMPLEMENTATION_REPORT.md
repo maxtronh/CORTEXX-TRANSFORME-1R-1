@@ -145,9 +145,21 @@ The shared workflow change was also followed by local regression runs: Wildfire 
 
 ### CI-only corrective change
 
-Set `TERM: dumb` only on the NEO pytest step in `.github/workflows/ci.yml`. This is a standard terminal capability setting for this non-interactive test process; it disables Rich color detection while keeping the test, application, and runtime dependencies unchanged. It does not set private Typer environment switches or weaken/skip the assertion. Actual GitHub-hosted revalidation is pending a new PR run.
+Set `TERM: dumb` only on the NEO pytest step in `.github/workflows/ci.yml`. This is a standard terminal capability setting for this non-interactive test process; it disables Rich color detection while keeping the test, application, and runtime dependencies unchanged. It does not set private Typer environment switches or weaken/skip the assertion.
 
-The pull-request-triggered Actions run [49400050457](https://github.com/maxtronh/CORTEXX-TRANSFORMER-1/actions/runs/49400050457) concluded `action_required`; `gh pr checks` showed only CodeRabbit `skipping`, not the workflow jobs. The manual run is available on the Actions page, but its results were not attached as PR checks. Repository-owner approval/configuration is required to enable the PR-triggered run and make those checks visible on the PR.
+Corrective commit: [`3db92131213272ceb7313e7697f67262f9f36280`](https://github.com/maxtronh/CORTEXX-TRANSFORMER-1/commit/3db92131213272ceb7313e7697f67262f9f36280).
+
+The manually dispatched GitHub Actions run [49401888882](https://github.com/maxtronh/CORTEXX-TRANSFORMER-1/actions/runs/49401888882), on that commit and associated with PR #10, completed successfully:
+
+| GitHub-hosted job | Runtime | Result |
+|---|---|---|
+| Repository metadata and safety | Python 3.12 | PASS |
+| Wildfire | Python 3.12.16 | 26 passed, 1 warning in 1.35s; Ruff passed |
+| Security | Python 3.12.16 | 41 passed in 2.32s; Ruff passed |
+| NEO | Python 3.11.18 | 51 passed in 1.31s; Ruff passed; Mypy reported no issues in 11 source files |
+| NEO | Python 3.12.16 | 51 passed in 1.25s; Ruff passed; Mypy reported no issues in 11 source files |
+
+The separate pull-request-triggered run [49401873662](https://github.com/maxtronh/CORTEXX-TRANSFORMER-1/actions/runs/49401873662) concluded `action_required`. PR #10's check rollup still shows only CodeRabbit `SKIPPED`; the manually dispatched successful jobs are visible in Actions but are not attached as PR check runs. Repository-owner approval/configuration is still needed for the PR-triggered workflow checks to appear on the PR. This approval issue is separate from the successful manual run.
 
 ## Workflow behavior and safety
 
@@ -172,8 +184,8 @@ The pull-request-triggered Actions run [49400050457](https://github.com/maxtronh
 | Secret-pattern and raw-data exclusions | PASS locally on the changed files and tracked baseline |
 | No live provider tests in normal CI | PASS by workflow design |
 | No dataset or credential added | PASS by diff review and local scan |
-| GitHub Actions result | Original run failed NEO CLI help test; corrective PR run pending |
-| NEO Python 3.11 GitHub test result | Original run: 50 passed, 1 failed; corrective run pending |
-| NEO Python 3.12 GitHub test result | Original run: 50 passed, 1 failed; corrective run pending |
+| GitHub Actions result | PASS on manual dispatch run 49401888882; PR-triggered check approval remains blocked |
+| NEO Python 3.11 GitHub test result | PASS: 51 passed; Ruff and Mypy passed |
+| NEO Python 3.12 GitHub test result | PASS: 51 passed; Ruff and Mypy passed |
 
-The PR remains open and unmerged. Do not report the full CI suite as passing until the corrective GitHub-hosted run completes on both NEO Python versions.
+The manually dispatched CI suite passed all jobs. The PR-triggered workflow still requires owner approval and does not yet populate PR checks. PR #10 remains open and unmerged.
