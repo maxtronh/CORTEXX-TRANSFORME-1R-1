@@ -73,6 +73,8 @@ jobs:
         run: python -m compileall -q src tests
       - name: Run offline NEO tests
         working-directory: projects/07-neo
+        env:
+          TERM: dumb
         run: python -m pytest -m "not online"
       - name: Lint NEO package
         working-directory: projects/07-neo

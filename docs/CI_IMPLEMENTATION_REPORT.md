@@ -105,7 +105,7 @@ The 20 PR #7 manifests all passed structural consistency validation; this does n
 
 The changed Markdown link check runs in the workflow when documentation changes. It does not silently waive broken links in changed files. Existing unrelated documentation links are not rewritten as part of this CI-only change.
 
-## GitHub-hosted CI result and blocker
+## GitHub-hosted CI result and failure investigation
 
 The manually dispatched GitHub Actions run [49400123435](https://github.com/maxtronh/CORTEXX-TRANSFORMER-1/actions/runs/49400123435) completed with an overall **failure**:
 
@@ -119,7 +119,33 @@ The manually dispatched GitHub Actions run [49400123435](https://github.com/maxt
 
 Both NEO jobs fail the existing `tests/test_cli.py::TestCLI::test_sbdb_help` assertion. The test expects the literal substring `--des`; GitHub Actions captured ANSI-styled help output where color escape sequences split the option text, so that assertion fails. NEO package installation and compilation succeeded on both Python versions. Ruff and Mypy steps were skipped after pytest failed.
 
-The same NEO suite passed locally on Python 3.12.3 (51 passed), so the failure is specific to the GitHub runner's captured CLI output. This report does not change the test or application behavior. Per the milestone instruction, implementation stops here pending owner direction on this existing test portability blocker.
+### Root cause and reproduced behavior
+
+The test and assertion are unchanged: `assert "--des" in result.stdout`. Typer's installed Rich help formatter sets `FORCE_TERMINAL = True` when the `GITHUB_ACTIONS` environment variable is present. That forces styled terminal output even though `typer.testing.CliRunner` captures stdout; ANSI escape sequences appear between the option characters, so the literal substring is absent.
+
+Reproduced locally on Python 3.12.3 with the installed NEO development dependencies:
+
+| Environment | Focused `test_sbdb_help` result |
+|---|---|
+| Default local environment | PASS |
+| `CI=true GITHUB_ACTIONS=true` | FAIL with the same ANSI-containing output |
+| `GITHUB_ACTIONS=true NO_COLOR=1` | FAIL; NO_COLOR does not override Typer's forced terminal |
+| `GITHUB_ACTIONS=true TERM=dumb` | PASS; no ANSI sequences and literal `--des` is present |
+
+The full NEO suite also passed locally under `GITHUB_ACTIONS=true TERM=dumb`: **51 passed in 1.83s**.
+
+After applying the CI-only setting to the workflow, full local regression results were:
+
+| Python | NEO tests (`GITHUB_ACTIONS=true TERM=dumb`) | Ruff | Mypy |
+|---|---|---|---|
+| 3.11.18 | 51 passed in 1.92s | Passed | No issues in 11 source files |
+| 3.12.3 | 51 passed in 2.80s | Passed | No issues in 11 source files |
+
+The shared workflow change was also followed by local regression runs: Wildfire **26 passed** (one existing Starlette/httpx deprecation warning) and Ruff passed; Security **41 passed** and Ruff passed. The repository metadata validator and workflow YAML parse checks passed.
+
+### CI-only corrective change
+
+Set `TERM: dumb` only on the NEO pytest step in `.github/workflows/ci.yml`. This is a standard terminal capability setting for this non-interactive test process; it disables Rich color detection while keeping the test, application, and runtime dependencies unchanged. It does not set private Typer environment switches or weaken/skip the assertion. Actual GitHub-hosted revalidation is pending a new PR run.
 
 The pull-request-triggered Actions run [49400050457](https://github.com/maxtronh/CORTEXX-TRANSFORMER-1/actions/runs/49400050457) concluded `action_required`; `gh pr checks` showed only CodeRabbit `skipping`, not the workflow jobs. The manual run is available on the Actions page, but its results were not attached as PR checks. Repository-owner approval/configuration is required to enable the PR-triggered run and make those checks visible on the PR.
 
@@ -146,8 +172,8 @@ The pull-request-triggered Actions run [49400050457](https://github.com/maxtronh
 | Secret-pattern and raw-data exclusions | PASS locally on the changed files and tracked baseline |
 | No live provider tests in normal CI | PASS by workflow design |
 | No dataset or credential added | PASS by diff review and local scan |
-| GitHub Actions result | BLOCKED: manual run failed the NEO CLI help test; PR event requires action approval |
-| NEO Python 3.11 test result | BLOCKED: 50 passed, 1 failed (`test_sbdb_help`) |
-| NEO Python 3.12 GitHub test result | BLOCKED: 50 passed, 1 failed (`test_sbdb_help`) |
+| GitHub Actions result | Original run failed NEO CLI help test; corrective PR run pending |
+| NEO Python 3.11 GitHub test result | Original run: 50 passed, 1 failed; corrective run pending |
+| NEO Python 3.12 GitHub test result | Original run: 50 passed, 1 failed; corrective run pending |
 
-The PR remains open and unmerged. Do not report the CI suite as passing. Further changes to the NEO test or output environment require owner direction because package tests exposed an existing portability failure.
+The PR remains open and unmerged. Do not report the full CI suite as passing until the corrective GitHub-hosted run completes on both NEO Python versions.
