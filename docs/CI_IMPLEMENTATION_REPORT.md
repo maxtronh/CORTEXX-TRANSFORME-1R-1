@@ -1,0 +1,134 @@
+# CORTEXX — CI Restoration Implementation Report
+
+**Date:** 2026-12-14
+**Branch:** `ci/restore-repository-validation`
+**Base:** `main` at `c766805f2b3e147e6e121c368b1f6f2d29789ba6`
+**Scope:** Repository CI, offline metadata validation and documentation of actual local check results.
+
+## Summary
+
+Added a repository GitHub Actions workflow and a standard-library validator for repository metadata and changed-file safety. No application source, dependency manifests, dataset records, or scientific models were changed. No NASA/JPL request or dataset download was performed.
+
+PR #9 was reviewed before implementation. It is open, targets `main`, has no submitted reviews, and its only reported check was CodeRabbit `SKIPPED`. The CI restoration proposal specifies Python 3.11 for NEO and 3.12 for Wildfire/Security. The workflow retains that policy and adds NEO Python 3.12 coverage because NEO declares `requires-python >=3.11`.
+
+## Files added
+
+| File | Purpose |
+|---|---|
+| `.github/workflows/ci.yml` | Separate metadata, Wildfire, NEO, and Security checks on PRs to `main`, pushes to `main`, and manual dispatch |
+| `scripts/validate_repository_metadata.py` | Offline JSON/CSV parsing, 20-project register/directory validation, manifest ID checks, local link checks, secret-pattern scan, and raw/environment-file exclusion checks |
+| `docs/CI_IMPLEMENTATION_REPORT.md` | Scope, commands, results, and remaining CI-runtime validation status |
+
+## Package configuration reviewed
+
+| Package | Declared Python support | Dev dependencies used by CI | CI Python |
+|---|---|---|---|
+| `projects/01-wildfire` | `>=3.12` | `httpx`, `pytest`, `ruff` | 3.12 |
+| `projects/07-neo` | `>=3.11` | pytest tools, `respx`, Ruff, Mypy | 3.11 and 3.12 |
+| `security` | `>=3.12` | `pytest`, `ruff` | 3.12 |
+
+Jobs install each package independently with `python -m pip install -e ".[dev]"`. CI runs no live NASA/JPL calls. NEO excludes tests marked `online`; Wildfire tests use their existing local/mocked fixtures. Security tests run the package's existing suite.
+
+## Exact local validation results
+
+Executed on Linux with Python **3.12.3**. Each package was installed from its existing `.[dev]` extras into a separate temporary virtual environment; no repository dependency file was changed.
+
+### Wildfire — `projects/01-wildfire`
+
+Commands:
+
+```text
+python -m pip install -e ".[dev]"     SUCCESS
+python -m compileall -q src tests     SUCCESS (no output)
+python -m pytest                      26 passed, 1 warning in 1.36s
+python -m ruff check src tests        All checks passed!
+```
+
+The test warning is a dependency deprecation warning from the installed Starlette/httpx test client integration. No test failed.
+
+### NEO — `projects/07-neo`
+
+Commands:
+
+```text
+python -m pip install -e ".[dev]"     SUCCESS
+python -m compileall -q src tests     SUCCESS (no output)
+python -m pytest -m "not online"      51 passed in 2.57s
+python -m ruff check src tests        All checks passed!
+python -m mypy src                    Success: no issues found in 11 source files
+```
+
+Python 3.11 is declared supported and is configured in the GitHub Actions matrix, but no Python 3.11 interpreter is installed in this local environment. Its result depends on the PR workflow run.
+
+### Security
+
+Commands:
+
+```text
+python -m pip install -e ".[dev]"     SUCCESS
+python -m compileall -q .             SUCCESS (no output)
+python -m pytest                      41 passed in 2.85s
+python -m ruff check .                All checks passed!
+```
+
+### Repository validation
+
+The validator reported:
+
+```text
+CSV files parsed: 3
+JSON files parsed: 0
+project IDs validated: 20
+project manifests checked: 0
+Markdown files link-checked: 1
+changed text files secret-scanned: 3
+tracked and changed paths safety-checked: 180
+Repository metadata validation passed.
+```
+
+On the `main` baseline there are no dataset manifest JSON files; the validator therefore reports zero manifests rather than implying any were checked. It checks every manifest when present. Candidate manifests from PR #7 are separately exercised during implementation validation, and remain `UNVERIFIED`.
+
+The PR #7 branch was checked in a temporary Git worktree with the new validator:
+
+```text
+CSV files parsed: 4
+JSON files parsed: 20
+project IDs validated: 20
+project manifests checked: 20
+Markdown files link-checked: 43
+changed text files secret-scanned: 68
+tracked and changed paths safety-checked: 243
+Repository metadata validation passed.
+```
+
+The 20 PR #7 manifests all passed structural consistency validation; this does not verify their providers, licenses, or source availability and does not change their `UNVERIFIED` status.
+
+The changed Markdown link check runs in the workflow when documentation changes. It does not silently waive broken links in changed files. Existing unrelated documentation links are not rewritten as part of this CI-only change.
+
+## Workflow behavior and safety
+
+- CI is triggered for pull requests targeting `main`, pushes to `main`, and manual dispatch.
+- Normal CI runs only offline unit tests and static/local repository checks.
+- Provider availability, licenses and redistribution rights are not tested or inferred by CI.
+- JSON and CSV syntax is checked offline; the project register is required to contain IDs `01`–`20`, exactly once, and those IDs must map to existing numbered project directories.
+- Project manifests, when present, must map to their containing project directory. A `VERIFIED` claim requires explicit license, redistribution, timestamp, and evidence fields.
+- Local Markdown links are checked for changed Markdown files.
+- The validator scans changed text for common credential/private-key patterns and rejects tracked credentials, environment files other than `.env.example`, common raw-data paths, and raster/HDF/NetCDF/Zarr files.
+- CI has read-only repository permissions and uploads no artifacts.
+
+## Acceptance status and remaining validation
+
+| Criterion | Result |
+|---|---|
+| Dedicated branch; no application edits | PASS |
+| Isolated package CI jobs | IMPLEMENTED |
+| Explicit Python versions | IMPLEMENTED; local run uses 3.12.3 |
+| Offline JSON/CSV and all 20 project IDs | PASS locally; manifest branch coverage also checked |
+| Changed Markdown local links | IMPLEMENTED; tested by the workflow when changed Markdown exists |
+| Secret-pattern and raw-data exclusions | PASS locally on the changed files and tracked baseline |
+| No live provider tests in normal CI | PASS by workflow design |
+| No dataset or credential added | PASS by diff review and local scan |
+| GitHub Actions results visible on PR | PENDING PR workflow run |
+| NEO Python 3.11 test result | PENDING PR workflow run |
+
+The PR must remain unmerged until its GitHub Actions checks complete. If GitHub does not start workflows for this repository or reports an environment/setup failure, treat that as a CI activation blocker; do not report the checks as passed based only on local runs.
