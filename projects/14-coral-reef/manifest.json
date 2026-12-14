@@ -59,5 +59,36 @@
       },
       "notes": "Candidate only; no reef/period or biological reference."
     }
-  ]
+  ],
+  "milestone_2_verification": {
+    "checked_on": "2026-12-14T21:18:19+00:00",
+    "overall_status": "unverified",
+    "canonical_title": "UNVERIFIED",
+    "doi": null,
+    "version": "UNVERIFIED",
+    "publication_date": null,
+    "license": "UNVERIFIED",
+    "redistribution_permission": "UNVERIFIED",
+    "public_api_or_download": {
+      "status": "network_error",
+      "http_status": null,
+      "final_url": "https://oceancolor.gsfc.nasa.gov/",
+      "error": "[Errno -5] No address associated with hostname"
+    },
+    "free_storage_requirements": "UNKNOWN",
+    "free_compute_requirements": "UNKNOWN",
+    "primary_candidate": "NASA OceanColor data",
+    "alternatives": [
+      "NASA PO.DAAC sea-surface temperature products"
+    ],
+    "test_sample": {
+      "downloaded": false,
+      "filename": null,
+      "sha256": null,
+      "format": "UNVALIDATED",
+      "schema": "UNVALIDATED",
+      "metadata": "UNVALIDATED"
+    },
+    "verification_report": "projects/14-coral-reef/VERIFICATION_REPORT.md"
+  }
 }

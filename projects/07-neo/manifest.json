@@ -80,5 +80,37 @@
       },
       "notes": "Candidate from project register; source endpoint not re-tested."
     }
-  ]
+  ],
+  "milestone_2_verification": {
+    "checked_on": "2026-12-14T21:18:19+00:00",
+    "overall_status": "unverified",
+    "canonical_title": "UNVERIFIED",
+    "doi": null,
+    "version": "UNVERIFIED",
+    "publication_date": null,
+    "license": "UNVERIFIED",
+    "redistribution_permission": "UNVERIFIED",
+    "public_api_or_download": {
+      "status": "network_error",
+      "http_status": null,
+      "final_url": "https://ssd-api.jpl.nasa.gov/doc/sbdb.html",
+      "error": "[Errno -5] No address associated with hostname"
+    },
+    "free_storage_requirements": "UNKNOWN",
+    "free_compute_requirements": "UNKNOWN",
+    "primary_candidate": "JPL Small-Body Database (SBDB) API",
+    "alternatives": [
+      "JPL Close Approach Data (CAD) API",
+      "JPL Sentry impact-risk system"
+    ],
+    "test_sample": {
+      "downloaded": false,
+      "filename": null,
+      "sha256": null,
+      "format": "UNVALIDATED",
+      "schema": "UNVALIDATED",
+      "metadata": "UNVALIDATED"
+    },
+    "verification_report": "projects/07-neo/VERIFICATION_REPORT.md"
+  }
 }
