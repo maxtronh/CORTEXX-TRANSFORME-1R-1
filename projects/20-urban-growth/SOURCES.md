@@ -1,0 +1,14 @@
+# Dataset sources — Project 20: Urban Growth Intelligence
+
+Owner: Sumit. This is a **candidate source list**, not a verified acquisition manifest.
+
+**No raw datasets were downloaded.** Exact products/collections are unselected in most cases. Every license is unverified. External URLs could not be checked on 2026-12-14 because DNS resolution failed in the audit environment; this does not prove that the source itself is offline.
+
+| Source | Provider | Description | Official URL | Access method | Version / license | Current status |
+|---|---|---|---|---|---|---|
+| USGS Landsat missions | USGS / NASA | Multispectral imagery candidate for built-up/land-cover change; classification target and reference remain undefined. | <https://www.usgs.gov/landsat-missions> | USGS/NASA archive; product-specific access and terms need confirmation. | Product/collection not selected; license **unverified** | URL not verified (network unavailable); access not live-tested |
+| NASA Black Marble VIIRS nighttime lights | NASA GSFC | Nighttime radiance/activity indicator; not a direct built-up boundary or population measure. | <https://blackmarble.gsfc.nasa.gov/> | NASA Black Marble product services; exact collection/access unverified. | Product/collection not selected; license **unverified** | URL not verified (network unavailable); access not live-tested |
+
+Product-specific spatial/temporal coverage, units, quality flags, formats, attribution, and reuse terms must be verified before analysis. Do not treat indicators as ground truth, downloaded data, a forecast, or a validated model output.
+
+Machine-readable details: [`manifest.json`](./manifest.json).

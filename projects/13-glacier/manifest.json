@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "13",
+    "slug": "13-glacier",
+    "name": "Snow and Glacier Intelligence",
+    "owner": "Manoj"
+  },
+  "manifest_status": "candidate_metadata_only_pending_product_level_verification",
+  "updated_on": "2026-12-14",
+  "data_downloaded": false,
+  "verification_summary": {
+    "provider_and_descriptions": "Candidate information taken from the repository's project register, briefs, and existing audits; not independently revalidated online in this task.",
+    "source_urls": "External DNS/network access was unavailable; individual URL reachability was not established.",
+    "access_methods": "Documented or expected methods only; no live access test unless noted in the existing repository audit.",
+    "licenses": "Unverified for every listed source; check the exact product or API terms before use or redistribution.",
+    "dataset_versions": "Most exact product versions/collections remain unselected."
+  },
+  "sources": [
+    {
+      "id": "nasa-modis-data",
+      "dataset": "NASA MODIS data",
+      "provider": "NASA MODIS",
+      "official_url": "https://modis.gsfc.nasa.gov/data/",
+      "description": "Snow/ice observation candidate; product, QA, compositing, and cloud screening are product-specific.",
+      "version_or_collection": "Product/collection not selected.",
+      "access_method": "NASA data portal; product/access requirements need confirmation.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no region or reference selected."
+    },
+    {
+      "id": "usgs-landsat-missions",
+      "dataset": "USGS Landsat missions",
+      "provider": "USGS / NASA",
+      "official_url": "https://www.usgs.gov/landsat-missions",
+      "description": "Imagery candidate for glacier/snow mapping and change; exact sensor/products not selected.",
+      "version_or_collection": "Product/collection not selected.",
+      "access_method": "USGS/NASA archive; product-specific access and terms need confirmation.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no sample."
+    },
+    {
+      "id": "nasa-icesat-2-data",
+      "dataset": "NASA ICESat-2 data",
+      "provider": "NASA / NSIDC DAAC",
+      "official_url": "https://nsidc.org/data/icesat-2",
+      "description": "Laser-altimetry observations candidate for elevation/height; footprint and product limits apply.",
+      "version_or_collection": "Product/collection not selected.",
+      "access_method": "NSIDC/Earthdata product access; exact product and authentication unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no geodetic reference selected."
+    },
+    {
+      "id": "nsidc-snow-and-ice-data",
+      "dataset": "NSIDC snow and ice data",
+      "provider": "NASA / NSIDC DAAC",
+      "official_url": "https://nsidc.org/data",
+      "description": "Candidate archive for snow/ice products; exact dataset, provider role, and terms need selection.",
+      "version_or_collection": "Dataset not selected.",
+      "access_method": "NSIDC portal; dataset-specific access requirements unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no sample."
+    }
+  ]
+}

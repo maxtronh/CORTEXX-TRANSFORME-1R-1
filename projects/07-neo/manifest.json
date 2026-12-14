@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "07",
+    "slug": "07-neo",
+    "name": "NEO Analytics",
+    "owner": "Manthan"
+  },
+  "manifest_status": "candidate_metadata_only_pending_product_level_verification",
+  "updated_on": "2026-12-14",
+  "data_downloaded": false,
+  "verification_summary": {
+    "provider_and_descriptions": "Candidate information taken from the repository's project register, briefs, and existing audits; not independently revalidated online in this task.",
+    "source_urls": "External DNS/network access was unavailable; individual URL reachability was not established.",
+    "access_methods": "Documented or expected methods only; no live access test unless noted in the existing repository audit.",
+    "licenses": "Unverified for every listed source; check the exact product or API terms before use or redistribution.",
+    "dataset_versions": "Most exact product versions/collections remain unselected."
+  },
+  "sources": [
+    {
+      "id": "jpl-small-body-database-sbdb-api",
+      "dataset": "JPL Small-Body Database (SBDB) API",
+      "provider": "NASA/JPL CNEOS",
+      "official_url": "https://ssd-api.jpl.nasa.gov/doc/sbdb.html",
+      "description": "Object properties and orbital solutions with source-defined uncertainties.",
+      "version_or_collection": "API 1.3 observed in existing repository audit; not rechecked.",
+      "access_method": "Public HTTPS GET API; existing repository audit states no key is required; not re-tested.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Existing conditional sample audit; no live request in this task."
+    },
+    {
+      "id": "jpl-close-approach-data-cad-api",
+      "dataset": "JPL Close Approach Data (CAD) API",
+      "provider": "NASA/JPL CNEOS",
+      "official_url": "https://ssd-api.jpl.nasa.gov/doc/cad.html",
+      "description": "Computed close-approach records with encounter and uncertainty fields.",
+      "version_or_collection": "API 1.5 observed in existing repository audit; not rechecked.",
+      "access_method": "Public HTTPS GET API; existing repository audit states no key is required; not re-tested.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Existing conditional sample audit; computed records can change."
+    },
+    {
+      "id": "jpl-sentry-impact-risk-system",
+      "dataset": "JPL Sentry impact-risk system",
+      "provider": "NASA/JPL CNEOS",
+      "official_url": "https://ssd.jpl.nasa.gov/sentry/",
+      "description": "Candidate public impact-risk monitoring context; not a validated prediction target.",
+      "version_or_collection": "Current product/interface version not captured.",
+      "access_method": "Public web/API access method must be checked for the selected interface.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate from project register; source endpoint not re-tested."
+    }
+  ]
+}

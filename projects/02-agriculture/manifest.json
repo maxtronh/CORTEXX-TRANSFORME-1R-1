@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "02",
+    "slug": "02-agriculture",
+    "name": "Agricultural Intelligence",
+    "owner": "Sumit"
+  },
+  "manifest_status": "candidate_metadata_only_pending_product_level_verification",
+  "updated_on": "2026-12-14",
+  "data_downloaded": false,
+  "verification_summary": {
+    "provider_and_descriptions": "Candidate information taken from the repository's project register, briefs, and existing audits; not independently revalidated online in this task.",
+    "source_urls": "External DNS/network access was unavailable; individual URL reachability was not established.",
+    "access_methods": "Documented or expected methods only; no live access test unless noted in the existing repository audit.",
+    "licenses": "Unverified for every listed source; check the exact product or API terms before use or redistribution.",
+    "dataset_versions": "Most exact product versions/collections remain unselected."
+  },
+  "sources": [
+    {
+      "id": "nasa-power-daily-api",
+      "dataset": "NASA POWER Daily API",
+      "provider": "NASA POWER / LaRC",
+      "official_url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
+      "description": "Daily meteorological and solar parameters for regional environmental context; parameter and time standard must be selected.",
+      "version_or_collection": "Daily API candidate; parameters not selected.",
+      "access_method": "HTTPS API; parameters and authentication requirements need a live check.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Existing conditional audit; no sample."
+    },
+    {
+      "id": "nasa-smap-soil-moisture-data",
+      "dataset": "NASA SMAP soil-moisture data",
+      "provider": "NASA / NSIDC DAAC",
+      "official_url": "https://nsidc.org/data/smap",
+      "description": "Soil-moisture retrieval candidate; exact product, grid, cadence, scale, and QA are product-specific.",
+      "version_or_collection": "Exact short name and collection not selected.",
+      "access_method": "NSIDC/Earthdata product access; exact authentication and product route unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Existing conditional audit; no sample."
+    },
+    {
+      "id": "nasa-modis-mod13q1-vegetation-indices",
+      "dataset": "NASA MODIS MOD13Q1 vegetation indices",
+      "provider": "NASA LP DAAC / USGS EROS",
+      "official_url": "https://lpdaac.usgs.gov/products/mod13q1v061/",
+      "description": "NDVI/EVI composite candidate with product-specific QA and scale factors.",
+      "version_or_collection": "Candidate V061; product guide not rechecked.",
+      "access_method": "LP DAAC/Earthdata product access; current authentication and terms unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Existing conditional audit; no sample."
+    },
+    {
+      "id": "usgs-landsat-missions",
+      "dataset": "USGS Landsat missions",
+      "provider": "USGS / NASA",
+      "official_url": "https://www.usgs.gov/landsat-missions",
+      "description": "Multispectral and thermal imagery candidate; sensor, level, collection, and scene must be selected.",
+      "version_or_collection": "Mission/product not selected.",
+      "access_method": "USGS/NASA archive; product-specific access and terms need confirmation.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate source from project brief; no sample."
+    }
+  ]
+}

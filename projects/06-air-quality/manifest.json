@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "06",
+    "slug": "06-air-quality",
+    "name": "Air Quality Intelligence",
+    "owner": "Manoj"
+  },
+  "manifest_status": "candidate_metadata_only_pending_product_level_verification",
+  "updated_on": "2026-12-14",
+  "data_downloaded": false,
+  "verification_summary": {
+    "provider_and_descriptions": "Candidate information taken from the repository's project register, briefs, and existing audits; not independently revalidated online in this task.",
+    "source_urls": "External DNS/network access was unavailable; individual URL reachability was not established.",
+    "access_methods": "Documented or expected methods only; no live access test unless noted in the existing repository audit.",
+    "licenses": "Unverified for every listed source; check the exact product or API terms before use or redistribution.",
+    "dataset_versions": "Most exact product versions/collections remain unselected."
+  },
+  "sources": [
+    {
+      "id": "nasa-aura-omi-via-ges-disc",
+      "dataset": "NASA Aura / OMI via GES DISC",
+      "provider": "NASA GES DISC / Aura",
+      "official_url": "https://disc.gsfc.nasa.gov/",
+      "description": "Candidate atmospheric column observations (including possible NO2 products); not surface concentration.",
+      "version_or_collection": "Product/collection not selected.",
+      "access_method": "GES DISC/Earthdata product access; exact product route and authentication unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Existing conditional audit; no product sample."
+    },
+    {
+      "id": "nasa-modis-maiac-mcd19a2-aod",
+      "dataset": "NASA MODIS MAIAC MCD19A2 AOD",
+      "provider": "NASA LP DAAC / USGS EROS",
+      "official_url": "https://lpdaac.usgs.gov/products/mcd19a2v061/",
+      "description": "Aerosol optical-depth candidate with product-specific QA; AOD is not direct surface PM2.5.",
+      "version_or_collection": "Candidate V061; product guide not rechecked.",
+      "access_method": "LP DAAC/Earthdata product access; exact authentication and terms unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Existing conditional audit; no granule or ground match."
+    },
+    {
+      "id": "us-epa-air-quality-system-aqs-reference",
+      "dataset": "US EPA Air Quality System (AQS) reference",
+      "provider": "US Environmental Protection Agency",
+      "official_url": "https://www.epa.gov/aqs",
+      "description": "Potential US ground-monitor reference; pollutant, monitor, averaging period, coverage, and QA need selection.",
+      "version_or_collection": "Not applicable; monitor data are time/location dependent.",
+      "access_method": "EPA files/API; current registration and access procedure unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate validation reference only; no records matched."
+    }
+  ]
+}

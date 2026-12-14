@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "14",
+    "slug": "14-coral-reef",
+    "name": "Coral Reef Intelligence",
+    "owner": "Manoj"
+  },
+  "manifest_status": "candidate_metadata_only_pending_product_level_verification",
+  "updated_on": "2026-12-14",
+  "data_downloaded": false,
+  "verification_summary": {
+    "provider_and_descriptions": "Candidate information taken from the repository's project register, briefs, and existing audits; not independently revalidated online in this task.",
+    "source_urls": "External DNS/network access was unavailable; individual URL reachability was not established.",
+    "access_methods": "Documented or expected methods only; no live access test unless noted in the existing repository audit.",
+    "licenses": "Unverified for every listed source; check the exact product or API terms before use or redistribution.",
+    "dataset_versions": "Most exact product versions/collections remain unselected."
+  },
+  "sources": [
+    {
+      "id": "nasa-oceancolor-data",
+      "dataset": "NASA OceanColor data",
+      "provider": "NASA Ocean Biology Processing Group",
+      "official_url": "https://oceancolor.gsfc.nasa.gov/",
+      "description": "Ocean-colour observations candidate for environmental context; not a direct coral-bleaching label.",
+      "version_or_collection": "Product not selected.",
+      "access_method": "NASA OceanColor services; product/access/terms need confirmation.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; reef survey reference not selected."
+    },
+    {
+      "id": "nasa-po-daac-sea-surface-temperature-products",
+      "dataset": "NASA PO.DAAC sea-surface temperature products",
+      "provider": "NASA/JPL PO.DAAC",
+      "official_url": "https://podaac.jpl.nasa.gov/",
+      "description": "Sea-surface-temperature product candidate for marine heat-stress context; product and anomaly definition not selected.",
+      "version_or_collection": "Dataset/collection not selected.",
+      "access_method": "PO.DAAC/Earthdata product access; exact dataset/authentication unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no reef/period or biological reference."
+    }
+  ]
+}

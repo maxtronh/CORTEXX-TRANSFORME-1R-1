@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "15",
+    "slug": "15-dust",
+    "name": "Dust Intelligence",
+    "owner": "Manthan"
+  },
+  "manifest_status": "candidate_metadata_only_pending_product_level_verification",
+  "updated_on": "2026-12-14",
+  "data_downloaded": false,
+  "verification_summary": {
+    "provider_and_descriptions": "Candidate information taken from the repository's project register, briefs, and existing audits; not independently revalidated online in this task.",
+    "source_urls": "External DNS/network access was unavailable; individual URL reachability was not established.",
+    "access_methods": "Documented or expected methods only; no live access test unless noted in the existing repository audit.",
+    "licenses": "Unverified for every listed source; check the exact product or API terms before use or redistribution.",
+    "dataset_versions": "Most exact product versions/collections remain unselected."
+  },
+  "sources": [
+    {
+      "id": "nasa-modis-maiac-aerosol-products",
+      "dataset": "NASA MODIS MAIAC aerosol products",
+      "provider": "NASA LP DAAC / USGS EROS",
+      "official_url": "https://lpdaac.usgs.gov/products/mcd19a2v061/",
+      "description": "Aerosol optical-depth candidate for dust-event context; AOD is not direct surface dust concentration.",
+      "version_or_collection": "Candidate V061; no pilot product selected.",
+      "access_method": "LP DAAC/Earthdata product access; exact authentication and terms unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no surface reference or event selected."
+    },
+    {
+      "id": "nasa-ges-disc-atmospheric-data",
+      "dataset": "NASA GES DISC atmospheric data",
+      "provider": "NASA GES DISC",
+      "official_url": "https://disc.gsfc.nasa.gov/",
+      "description": "Atmospheric product discovery candidate; exact product, variables, and retrieval method not selected.",
+      "version_or_collection": "Product/collection not selected.",
+      "access_method": "GES DISC/Earthdata; product-specific authentication and access unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no sample."
+    }
+  ]
+}
