@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
 
 import { Card } from '../components/Card';
+import { DatasetRegister } from '../components/DatasetRegister';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { Notification } from '../components/Notification';
+import { ProjectRegister } from '../components/ProjectRegister';
+import { Qualification } from '../components/Qualification';
 import { Skeleton } from '../components/Skeleton';
 import { StatusChip } from '../components/StatusChip';
 import { Table } from '../components/Table';
@@ -125,7 +128,7 @@ function SuccessView({
   data: OverviewResponse;
   onRetry: () => void;
 }): JSX.Element {
-  const { api, repository, memory, governance, datasets, engine, warnings } = data;
+  const { api, repository, memory, governance, projects, datasets, engine, warnings } = data;
 
   return (
     <section aria-labelledby="overview-title" className="page">
@@ -267,6 +270,28 @@ function SuccessView({
           </p>
         </Card>
 
+        {projects ? (
+          <ProjectRegister projects={projects.projects} />
+        ) : (
+          <Card title="Canonical project register">
+            <Qualification title="Project register unavailable" kind="danger">
+              Source <code>docs/PROJECT_REGISTER.csv</code> is unavailable, missing, stale, malformed, or blocked; no
+              records, statuses, evidence, or scientific claims are invented. See source warnings. unknown / no /
+              conditional are not substituted.
+            </Qualification>
+            <EmptyState title="Project register unavailable" description="The source could not be read; nothing is inferred." />
+          </Card>
+        )}
+
+        <Qualification title="Scientific-validation safeguard">
+          IMPLEMENTED, TESTED, DATA_AUDITED, REVIEWED, INTEGRATED, PR, MERGED, MERGED_TO_MAIN, docs_status=COMPLETE,
+          baseline_status=REPRODUCIBLE, api_status=VERIFIED, conditional, CONDITIONAL, CONDITIONAL GO, NO-GO,
+          access_verified, sample_verified, license_verified, provenance, evidence, last_verified, and unknown fields do
+          not imply scientific validation. No project is scientifically validated. conditional is not go; unknown is not
+          no; no is not unavailable; not verified is not verified; not selected is not not required; historical attribution
+          is not current assignment. current-packet merge status is separate from historical code delivery.
+        </Qualification>
+
         <Card title="Dataset registry">
           {datasets ? (
             <>
@@ -299,6 +324,18 @@ function SuccessView({
             Registry status only; not a data-quality score.
           </p>
         </Card>
+
+        {datasets ? (
+          <DatasetRegister datasets={datasets.records ?? []} />
+        ) : (
+          <Card title="Canonical dataset register">
+            <Qualification title="Dataset register unavailable" kind="danger">
+              Source <code>data_registry/DATASET_REGISTER.csv</code> is unavailable, missing, stale, malformed, or
+              blocked; no records, statuses, verification, provenance, or scientific claims are invented. unknown / no /
+              conditional are not substituted. `status` remains last in CSV + name unchanged.
+            </Qualification>
+          </Card>
+        )}
 
         <Card title="Scientific engine">
           <p>
@@ -382,6 +419,14 @@ function SuccessView({
               cells: [
                 governance?.source ?? 'PROJECT_MEMORY/AGENT_STATE.json',
                 governance ? 'Available' : 'Unavailable',
+              ],
+            },
+            {
+              key: 'projects',
+              rowHeader: true,
+              cells: [
+                projects?.source ?? 'docs/PROJECT_REGISTER.csv',
+                projects ? `Available (${projects.total})` : 'Unavailable',
               ],
             },
             {

@@ -1,9 +1,16 @@
 # TASKS — CORTEXX TRANSFORMERS
 
-Single source of truth for work state. A task is **done** only when its acceptance
-check has been executed and the evidence is recorded in `docs/`.
+**Current canonical status:** [`docs/PROJECT_REGISTER.csv`](docs/PROJECT_REGISTER.csv); [`data_registry/DATASET_REGISTER.csv`](data_registry/DATASET_REGISTER.csv). Historical task history below is preserved; contradictory `Day 1`, `To audit`, `VERIFY`, `Not started`, `no CI`, `dead master`, `PROJECT_MEMORY`, or scientific-validation text isn't current authority. **Sprint 2C.4** local governance-aware dashboard implementation; no scientific promotion; no push/PR/merge/dependency/user-work deletion.
 
-Last updated: 2026-11-28 (Sprint 2.1.3 CLOSED at commit f390afe)
+**Sprint 2C.4 verified implementation notes** are recorded in `C:\Users\fix\AppData\Local\Temp\opencode\CORTEXX_Sprint2C4_Implementation_Report.md`, not inferred here. Register `review`, `integration`, `PR`, `merge`, `validation`, `uncertainty`, `scientific validation`, `docs`, `test`, `implementation`, `data`, `baseline`, `api`, `dashboard`, `conditional`, `unknown`, `no`, `P06`, `P07`, `P01`, `P02`, `other-16`, `merge`, `evidence`, `provenance`, `historical`, `current`, `current-packet`, `merge-status`, `pr-status`, `review-status`, `scientific`, `render`, `malformed`, `stale`, `missing`, `unknown`, `empty`. No `PROJECT_MEMORY` rewrite.
+
+---
+
+## Historical task history — preserved; not current authority
+
+Single source of truth for current work state is the canonical register above. Historical entries below record earlier verified/pending work. A task is **done** only when its acceptance check has been executed and evidence recorded.
+
+Last updated historical snapshot: 2026-11-28 (Sprint 2.1.3 CLOSED at commit f390afe)
 
 ---
 

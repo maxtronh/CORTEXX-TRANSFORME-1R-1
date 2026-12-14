@@ -1,5 +1,17 @@
 # PROJECT STATUS — CORTEXX TRANSFORMERS
 
+## Current Sprint 2C.4 baseline (2026-12-09)
+
+**Canonical authority:** [`docs/PROJECT_REGISTER.csv`](PROJECT_REGISTER.csv) + [`data_registry/DATASET_REGISTER.csv`](../data_registry/DATASET_REGISTER.csv); source `819856721bc1c1f7e3f9de3e9866a2700ea399c7`. Projects **20**; datasets **8**; project register **24**; dataset register **26**; `status` last + name unchanged; currently `conditional` ×8. P01/P07 `IMPLEMENTED`; P01/P07 `TESTED`; P01/P02/P06/P07 `DATA_AUDITED`; other **16** documentation-only/data-audit-pending; no scientific validation; no `VALIDATED`, `QUANTIFIED`, `REVIEWED`, `INTEGRATED`, `MERGED_TO_MAIN`, `SCIENTIFICALLY_VALIDATED`. P06 historical Delhi NO-GO separated from current CONDITIONAL; P07 strictly descriptive-only; retained Sentry/PHA outputs require JPL-source + no P07 impact-probability/warning/predictive/operational claim. Conditional/unknown/no are explicit. Local dashboard implementation; no push/PR/merge/scientific promotion.
+
+**Sprint 2C.4 additive rendering:** canonical project + dataset tables/cards; verbatim + qualification labels; evidence/provenance; safe unavailable/malformed/stale/missing/unknown states; responsive dark theme preserved. `PROJECT_MEMORY`, historical submissions, scientific core, generated outputs, and pre-existing untracked work aren't rewritten.
+
+---
+
+## Historical snapshot — superseded where inconsistent (original as-of 2026-11-28)
+
+# PROJECT STATUS — CORTEXX TRANSFORMERS
+
 **As of:** 2026-11-28 (Sprint 2.1.3 CLOSED)
 **Verified baseline:** `f390afea9e47b9b05688379f7e67ceeeba92c213`
 **Branch:** `feat/scientific-data-pipeline-sprint-2`

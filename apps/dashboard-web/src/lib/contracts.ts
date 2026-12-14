@@ -56,10 +56,96 @@ export interface OverviewGovernanceInfo {
   active_lease: boolean;
 }
 
+export type ProjectImplementationStatus = 'NOT_STARTED' | 'IMPLEMENTATION_IN_PROGRESS' | 'IMPLEMENTED';
+export type ProjectDatasetAuditStatus = 'NOT_STARTED' | 'DATA_AUDIT_PENDING' | 'DATA_AUDITED' | 'BLOCKED';
+export type ProjectBaselineStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'REPRODUCIBLE';
+export type ProjectValidationStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'VALIDATED' | 'NOT_APPLICABLE';
+export type ProjectUncertaintyStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'QUANTIFIED' | 'NOT_APPLICABLE';
+export type ProjectTestStatus = 'NOT_STARTED' | 'PARTIAL' | 'TESTED' | 'BLOCKED';
+export type ProjectApiStatus = 'NOT_STARTED' | 'PROTOTYPE' | 'VERIFIED';
+export type ProjectDashboardStatus = 'NOT_STARTED' | 'INTEGRATED' | 'VERIFIED';
+export type ProjectDocsStatus = 'MINIMAL' | 'PARTIAL' | 'COMPLETE' | 'STALE';
+export type ProjectReviewStatus = 'NOT_STARTED' | 'IN_REVIEW' | 'REVIEWED';
+export type ProjectPrStatus = 'NONE' | 'OPEN' | 'CHANGES_REQUESTED' | 'APPROVED' | 'MERGED' | 'CLOSED';
+export type ProjectMergeStatus = 'NOT_MERGED' | 'MERGED_TO_MAIN';
+
+export interface ProjectRegisterEntry {
+  project_id: string;
+  project_name: string;
+  scientific_domain: string;
+  objective: string;
+  scope: string;
+  historical_attribution: string;
+  wave: number;
+  owner_execution_mode: 'owner-led';
+  implementation_status: ProjectImplementationStatus;
+  dataset_audit_status: ProjectDatasetAuditStatus;
+  baseline_status: ProjectBaselineStatus;
+  validation_status: ProjectValidationStatus;
+  uncertainty_status: ProjectUncertaintyStatus;
+  test_status: ProjectTestStatus;
+  api_status: ProjectApiStatus;
+  dashboard_status: ProjectDashboardStatus;
+  docs_status: ProjectDocsStatus;
+  review_status: ProjectReviewStatus;
+  pr_status: ProjectPrStatus;
+  merge_status: ProjectMergeStatus;
+  current_blocker: string;
+  next_task: string;
+  evidence_reference: string;
+  last_verified: string;
+  evidence_sources: string[];
+  qualifications: string[];
+  scientific_validation: false;
+}
+
+export interface ProjectRegisterInfo {
+  source: string;
+  total: number;
+  projects: ProjectRegisterEntry[];
+}
+
+export type DatasetStatus = 'candidate' | 'conditional' | 'go' | 'no_go' | 'blocked' | 'retired';
+export type DatasetAccessStatus = 'open' | 'registration' | 'restricted' | 'unknown';
+export type DatasetVerification = 'yes' | 'no' | 'unknown';
+
+export interface DatasetRegisterEntry {
+  dataset_id: string;
+  project_id: string;
+  historical_attribution: string;
+  provider: string;
+  dataset_product: string;
+  version_collection: string;
+  official_url: string;
+  access_method: string;
+  access_status: DatasetAccessStatus;
+  spatial_resolution: string;
+  temporal_resolution: string;
+  coverage: string;
+  variables_units: string;
+  format: string;
+  ground_truth_source: string;
+  ground_truth_available: DatasetVerification;
+  usage_terms_citation: string;
+  license: string;
+  access_verified: DatasetVerification;
+  sample_verified: DatasetVerification;
+  license_verified: DatasetVerification;
+  date_accessed: string;
+  last_verified: string;
+  provenance_reference: string;
+  notes: string;
+  status: DatasetStatus;
+  provenance_sources: string[];
+  qualifications: string[];
+  unknown_fields: string[];
+}
+
 export interface OverviewDatasetInfo {
   source: string;
   total: number;
   by_status: Record<string, number>;
+  records?: DatasetRegisterEntry[];
 }
 
 export interface OverviewEngineInfo {
@@ -73,6 +159,7 @@ export interface OverviewResponse {
   repository: OverviewRepositoryInfo | null;
   memory: OverviewMemoryInfo | null;
   governance: OverviewGovernanceInfo | null;
+  projects?: ProjectRegisterInfo | null;
   datasets: OverviewDatasetInfo | null;
   engine: OverviewEngineInfo;
   warnings: OverviewWarning[];
@@ -86,6 +173,7 @@ const GIT_WARNING_SOURCE = 'git';
 const TASK_GRAPH_WARNING_SOURCE = 'PROJECT_MEMORY/TASK_GRAPH.json';
 const AGENT_STATE_WARNING_SOURCE = 'PROJECT_MEMORY/AGENT_STATE.json';
 const DATASET_REGISTRY_WARNING_SOURCE = 'data_registry/DATASET_REGISTER.csv';
+const PROJECT_REGISTER_WARNING_SOURCE = 'docs/PROJECT_REGISTER.csv';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -97,6 +185,14 @@ function isNullableString(value: unknown): value is string | null {
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
+}
+
+function isOneOf<T extends string>(value: unknown, allowed: readonly T[]): value is T {
+  return typeof value === 'string' && (allowed as readonly string[]).includes(value);
+}
+
+function isNonBlankString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
 }
 
 function isCountRecord(value: unknown): value is Record<string, number> {
@@ -137,6 +233,93 @@ function isMilestone(value: unknown): value is OverviewMilestone {
     isNullableString(value.verdict) &&
     (value.pushed === null || typeof value.pushed === 'boolean') &&
     isStringArray(value.depends_on)
+  );
+}
+
+const PROJECT_IMPLEMENTATION_STATUSES = ['NOT_STARTED', 'IMPLEMENTATION_IN_PROGRESS', 'IMPLEMENTED'] as const;
+const PROJECT_DATASET_AUDIT_STATUSES = ['NOT_STARTED', 'DATA_AUDIT_PENDING', 'DATA_AUDITED', 'BLOCKED'] as const;
+const PROJECT_BASELINE_STATUSES = ['NOT_STARTED', 'IN_PROGRESS', 'REPRODUCIBLE'] as const;
+const PROJECT_VALIDATION_STATUSES = ['NOT_STARTED', 'IN_PROGRESS', 'NOT_APPLICABLE'] as const;
+const PROJECT_UNCERTAINTY_STATUSES = ['NOT_STARTED', 'IN_PROGRESS', 'NOT_APPLICABLE'] as const;
+const PROJECT_TEST_STATUSES = ['NOT_STARTED', 'PARTIAL', 'TESTED', 'BLOCKED'] as const;
+const PROJECT_API_STATUSES = ['NOT_STARTED', 'PROTOTYPE', 'VERIFIED'] as const;
+const PROJECT_DASHBOARD_STATUSES = ['NOT_STARTED', 'INTEGRATED', 'VERIFIED'] as const;
+const PROJECT_DOCS_STATUSES = ['MINIMAL', 'PARTIAL', 'COMPLETE', 'STALE'] as const;
+const PROJECT_REVIEW_STATUSES = ['NOT_STARTED', 'IN_REVIEW', 'REVIEWED'] as const;
+const PROJECT_PR_STATUSES = ['NONE', 'OPEN', 'CHANGES_REQUESTED', 'APPROVED', 'MERGED', 'CLOSED'] as const;
+const PROJECT_MERGE_STATUSES = ['NOT_MERGED', 'MERGED_TO_MAIN'] as const;
+const DATASET_STATUSES = ['candidate', 'conditional', 'no_go', 'blocked', 'retired'] as const;
+const DATASET_ACCESS_STATUSES = ['open', 'registration', 'restricted', 'unknown'] as const;
+const DATASET_VERIFICATIONS = ['yes', 'no', 'unknown'] as const;
+
+function isProjectRegisterEntry(value: unknown): value is ProjectRegisterEntry {
+  if (!isRecord(value)) return false;
+  return (
+    isNonBlankString(value.project_id) &&
+    isNonBlankString(value.project_name) &&
+    isNonBlankString(value.scientific_domain) &&
+    isNonBlankString(value.objective) &&
+    isNonBlankString(value.scope) &&
+    isNonBlankString(value.historical_attribution) &&
+    typeof value.wave === 'number' &&
+    Number.isInteger(value.wave) &&
+    value.wave >= 1 &&
+    value.wave <= 5 &&
+    value.owner_execution_mode === 'owner-led' &&
+    isOneOf(value.implementation_status, PROJECT_IMPLEMENTATION_STATUSES) &&
+    isOneOf(value.dataset_audit_status, PROJECT_DATASET_AUDIT_STATUSES) &&
+    isOneOf(value.baseline_status, PROJECT_BASELINE_STATUSES) &&
+    isOneOf(value.validation_status, PROJECT_VALIDATION_STATUSES) &&
+    isOneOf(value.uncertainty_status, PROJECT_UNCERTAINTY_STATUSES) &&
+    isOneOf(value.test_status, PROJECT_TEST_STATUSES) &&
+    isOneOf(value.api_status, PROJECT_API_STATUSES) &&
+    isOneOf(value.dashboard_status, PROJECT_DASHBOARD_STATUSES) &&
+    isOneOf(value.docs_status, PROJECT_DOCS_STATUSES) &&
+    isOneOf(value.review_status, PROJECT_REVIEW_STATUSES) &&
+    isOneOf(value.pr_status, PROJECT_PR_STATUSES) &&
+    isOneOf(value.merge_status, PROJECT_MERGE_STATUSES) &&
+    isNonBlankString(value.current_blocker) &&
+    isNonBlankString(value.next_task) &&
+    isNonBlankString(value.evidence_reference) &&
+    isNonBlankString(value.last_verified) &&
+    isStringArray(value.evidence_sources) &&
+    isStringArray(value.qualifications) &&
+    value.scientific_validation === false
+  );
+}
+
+function isDatasetRegisterEntry(value: unknown): value is DatasetRegisterEntry {
+  if (!isRecord(value)) return false;
+  return (
+    isNonBlankString(value.dataset_id) &&
+    isNonBlankString(value.project_id) &&
+    isNonBlankString(value.historical_attribution) &&
+    isNonBlankString(value.provider) &&
+    isNonBlankString(value.dataset_product) &&
+    isNonBlankString(value.version_collection) &&
+    isNonBlankString(value.official_url) &&
+    isNonBlankString(value.access_method) &&
+    isOneOf(value.access_status, DATASET_ACCESS_STATUSES) &&
+    isNonBlankString(value.spatial_resolution) &&
+    isNonBlankString(value.temporal_resolution) &&
+    isNonBlankString(value.coverage) &&
+    isNonBlankString(value.variables_units) &&
+    isNonBlankString(value.format) &&
+    isNonBlankString(value.ground_truth_source) &&
+    isOneOf(value.ground_truth_available, DATASET_VERIFICATIONS) &&
+    isNonBlankString(value.usage_terms_citation) &&
+    isNonBlankString(value.license) &&
+    isOneOf(value.access_verified, DATASET_VERIFICATIONS) &&
+    isOneOf(value.sample_verified, DATASET_VERIFICATIONS) &&
+    isOneOf(value.license_verified, DATASET_VERIFICATIONS) &&
+    isNonBlankString(value.date_accessed) &&
+    isNonBlankString(value.last_verified) &&
+    isNonBlankString(value.provenance_reference) &&
+    isNonBlankString(value.notes) &&
+    isOneOf(value.status, DATASET_STATUSES) &&
+    isStringArray(value.provenance_sources) &&
+    isStringArray(value.qualifications) &&
+    isStringArray(value.unknown_fields)
   );
 }
 
@@ -254,6 +437,25 @@ export function parseOverviewResponse(input: unknown): OverviewParseResult {
     }
   }
 
+  const projects = input.projects;
+  if (projects !== undefined && projects !== null && !isRecord(projects)) {
+    return fail('projects must be an object or null');
+  }
+  if (projects === null && !hasWarningFor(warnings, PROJECT_REGISTER_WARNING_SOURCE)) {
+    return fail('projects is null but no corresponding warning was reported');
+  }
+  if (isRecord(projects)) {
+    if (typeof projects.source !== 'string') return fail('projects.source must be a string');
+    const total = projects.total;
+    if (!isNonNegativeInteger(total)) return fail('projects.total must be a non-negative integer');
+    if (!Array.isArray(projects.projects) || !projects.projects.every(isProjectRegisterEntry)) {
+      return fail('projects.projects must be an array of project register entries');
+    }
+    if (projects.total !== projects.projects.length) {
+      return fail('projects.total does not match projects.projects');
+    }
+  }
+
   const datasets = input.datasets;
   if (datasets !== null && !isRecord(datasets)) {
     return fail('datasets must be an object or null');
@@ -271,6 +473,12 @@ export function parseOverviewResponse(input: unknown): OverviewParseResult {
     }
     if (sumCounts(datasets.by_status) > total) {
       return fail('datasets.by_status cannot exceed datasets.total');
+    }
+    if (datasets.records !== undefined) {
+      if (!Array.isArray(datasets.records) || !datasets.records.every(isDatasetRegisterEntry)) {
+        return fail('datasets.records must be an array of dataset register entries');
+      }
+      if (datasets.records.length > total) return fail('datasets.records cannot exceed datasets.total');
     }
   }
 
