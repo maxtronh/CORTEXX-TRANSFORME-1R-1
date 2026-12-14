@@ -1,0 +1,3 @@
+# SYNTHETIC EMPTY DATA - NOT real shoreline observations.
+# Header only; there are no observation rows.
+transect_id,observed_at,latitude,longitude,sensor,product,product_version,cross_shore_distance_m,scene_id,cloud_cover_pct,confidence,quality_flag,uncertainty_m,station_id

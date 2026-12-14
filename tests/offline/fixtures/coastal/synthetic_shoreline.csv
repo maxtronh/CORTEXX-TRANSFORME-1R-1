@@ -1,0 +1,13 @@
+# SYNTHETIC DATA - NOT real shoreline observations.
+# Generated for offline integration tests of the Project 04 Coastal pipeline.
+# Values are invented; coordinates are plausible Outer Banks, NC positions
+# (roughly 35.2-36.0N, -75.5W area) and must not be used as measurements.
+# Sign convention: cross_shore_distance_m positive = seaward of transect origin.
+transect_id,observed_at,latitude,longitude,sensor,product,product_version,cross_shore_distance_m,scene_id,cloud_cover_pct,confidence,quality_flag,uncertainty_m,station_id
+OBX-T1,2015-01-15T15:30:00+00:00,35.85,-75.48,Landsat8,Landsat,Collection2,10.0,LC08_20150115,10,high,good,2.5,DUCK_SYNTH
+OBX-T1,2020-01-15T10:30:00-05:00,35.85,-75.48,Landsat8,Landsat,Collection2,5.0,LC08_20200115,20,high,good,2.5,DUCK_SYNTH
+OBX-T1,2025-01-15T15:30:00+00:00,35.85,-75.48,Landsat9,Landsat,Collection2,-20.0,LC09_20250115,5,medium,good,3.0,DUCK_SYNTH
+OBX-T2,2016-06-01T14:00:00+00:00,35.45,-75.51,Landsat9,Landsat,Collection2,-5.0,LC09_20160601,15,high,good,2.0,DUCK_SYNTH
+OBX-T2,2021-06-01T14:00:00+00:00,35.46,-75.50,Landsat8,Landsat,Collection2,-5.0,LC08_20210601,25,medium,good,2.0,DUCK_SYNTH
+OBX-T2,2025-06-01T14:00:00+00:00,35.47,-75.49,Landsat9,Landsat,Collection2,15.0,LC09_20250601,0,high,good,2.0,DUCK_SYNTH
+OBX-T3,2019-09-01T16:00:00+00:00,35.65,-75.60,Landsat8,Landsat,Collection2,42.0,LC08_20190901,30,high,good,4.0,DUCK_SYNTH

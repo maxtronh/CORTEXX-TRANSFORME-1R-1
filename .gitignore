@@ -10,6 +10,7 @@ secrets/
 credentials/
 data/raw/
 data/interim/
+data/outputs/04-coastal/
 *.h5
 *.hdf5
 *.nc

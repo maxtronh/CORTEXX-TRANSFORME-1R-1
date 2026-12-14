@@ -1,0 +1,11 @@
+# SYNTHETIC DATA - NOT real tide observations.
+# Generated for offline integration tests of the Project 04 Coastal pipeline.
+# Station DUCK_SYNTH is invented; tide_datum is carried verbatim and must
+# never be converted between datums by the pipeline.
+station_id,observed_at,tide_height_m,tide_datum,product_version
+DUCK_SYNTH,2015-01-15T15:40:00+00:00,0.42,MLLW (synthetic fixture),synthetic-1
+DUCK_SYNTH,2020-01-15T15:25:00+00:00,0.10,MLLW (synthetic fixture),synthetic-1
+DUCK_SYNTH,2016-06-01T14:30:00+00:00,-0.05,MLLW (synthetic fixture),synthetic-1
+DUCK_SYNTH,2021-06-01T14:00:00+00:00,0.30,MLLW (synthetic fixture),synthetic-1
+DUCK_SYNTH,2025-06-01T15:30:00+00:00,0.55,MLLW (synthetic fixture),synthetic-1
+DUCK_SYNTH,2019-09-01T16:15:00+00:00,0.20,MLLW (synthetic fixture),synthetic-1

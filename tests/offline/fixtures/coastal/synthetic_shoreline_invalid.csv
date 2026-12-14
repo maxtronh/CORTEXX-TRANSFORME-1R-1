@@ -1,0 +1,12 @@
+# SYNTHETIC INVALID DATA - NOT real shoreline observations.
+# Deliberate errors for validation tests: 1 valid row, a duplicate
+# (transect_id, observed_at, sensor, scene_id) key, out-of-range latitude,
+# a naive (timezone-free) timestamp, negative uncertainty_m, and
+# cloud_cover_pct above 100.
+transect_id,observed_at,latitude,longitude,sensor,product,product_version,cross_shore_distance_m,scene_id,cloud_cover_pct,confidence,quality_flag,uncertainty_m,station_id
+OBX-T1,2015-01-15T15:30:00+00:00,35.85,-75.48,Landsat8,Landsat,Collection2,10.0,LC08_20150115,10,high,good,2.5,DUCK_SYNTH
+OBX-T1,2015-01-15T15:30:00+00:00,35.85,-75.48,Landsat8,Landsat,Collection2,10.0,LC08_20150115,10,high,good,2.5,DUCK_SYNTH
+OBX-TBAD-LAT,2016-01-15T15:30:00+00:00,95.85,-75.48,Landsat8,Landsat,Collection2,10.0,LC08_BADLAT,10,high,good,2.5,DUCK_SYNTH
+OBX-TNAIVE,2020-01-15T15:30:00,35.85,-75.48,Landsat8,Landsat,Collection2,5.0,LC08_NAIVE,10,high,good,2.5,DUCK_SYNTH
+OBX-TNEG-UNC,2017-01-15T15:30:00+00:00,35.85,-75.48,Landsat8,Landsat,Collection2,5.0,LC08_NEGUNC,10,high,good,-1.0,DUCK_SYNTH
+OBX-TCLOUD,2018-01-15T15:30:00+00:00,35.85,-75.48,Landsat8,Landsat,Collection2,5.0,LC08_CLOUD,150,high,good,2.5,DUCK_SYNTH
