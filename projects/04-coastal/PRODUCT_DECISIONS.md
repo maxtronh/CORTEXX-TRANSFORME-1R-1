@@ -15,18 +15,35 @@ acquisition authorization and authorizes no install, download, or edit.
 > S1/access). No value, coordinate, threshold, URL, or rate is asserted here
 > beyond its grade.
 
-## Decision D1 — Landsat product pin (PROPOSED)
+## Decision D1 (amended 2026-12-15) — Landsat product pin (PROPOSED)
 
-- **Product level:** Collection 2 Level-2 Surface Reflectance only —
-  `PROCESSING_LEVEL=L2SR` (LaSRC surface reflectance). **PROPOSED.**
-- **Excluded from v1 inventory:** L2SP is excluded from the v1 inventory.
-  **PROPOSED.** An availability gap at access is a **STOP** plus an amendment
-  by decision record; L2SR and L2SP are never silently mixed. **PROPOSED.**
+> Provenance: L2SR-only pin amended to L2SP-default by architect decision
+> record (scientific decision review, 2026-12-15) following dry-run
+> discovery evidence that corridor candidates are delivered as L2SP;
+> amendment text approved by owner 2026-12-15. Status remains
+> **PROPOSED** — upgrade gate (a)–(e) below still applies in full. This
+> amendment authorizes no download and no register change.
+
+- **Product level:** Landsat Collection 2 Level-2 **L2SP**
+  (`PROCESSING_LEVEL=L2SP`, LaSRC surface reflectance co-delivered with
+  surface temperature) is the default v1 bundle. The pinned product
+  actually used by the shoreline workflow is the SR band set
+  (`SR_B1`–`SR_B7`) plus QA bands (`QA_PIXEL`, `QA_RADSAT`,
+  `SR_QA_AEROSOL`); ST bands (`ST_*`) are present in the bundle but are
+  **ignored by allowlist and must not enter shoreline extraction**.
+  **PROPOSED** (rendition evidence; USGS-primary TO-VERIFY — usgs.gov
+  returned 403/empty in S0 and again in the 2026-12-15 review).
+- **Mixing prohibition:** L2SP and L2SR are never silently mixed. Default
+  inventory is L2SP. An L2SR scene may enter only as a named, recorded
+  exception with rationale, after MTL confirmation that SR algorithm
+  source, scaling, and QA definitions match the frozen values; any
+  pooling across levels for change indicators requires a recorded S1
+  pooling assessment, failing closed on mismatch. **PROPOSED.**
 - **Scaling (VERIFIED-S0 via NASA/GEE rendition; USGS-primary
-  re-confirmation pending — usgs.gov returned 403 in S0):** scale factor
-  `0.0000275`, offset `−0.2`; valid DN range `1–65455`; DN `0` (fill) is
-  excluded before scaling. Grades: values **VERIFIED-S0** (secondary
-  NASA/GEE rendition); USGS-primary confirmation **TO-VERIFY**.
+  re-confirmation pending):** scale factor `0.0000275`, offset `−0.2`;
+  valid DN range `1–65455`; DN `0` (fill) is excluded before scaling.
+  Grades: values **VERIFIED-S0** (secondary NASA/GEE rendition);
+  USGS-primary confirmation **TO-VERIFY**.
 - **Tier:** Tier T1 is the default. Tier T2 is a recorded-exception only,
   with MTL RMSE preserved in the sidecar manifest (mechanism
   **TO-CONFIRM-AT-ACCESS**). **PROPOSED.**
@@ -42,24 +59,34 @@ acquisition authorization and authorizes no install, download, or edit.
   | `cloud_cover_pct` | `CLOUD_COVER_LAND`, fallback `CLOUD_COVER` (fallback frozen at S1) | TO-CONFIRM-AT-ACCESS |
   | `observed_at` | `SCENE_CENTER_TIME`, timezone-aware | TO-CONFIRM-AT-ACCESS |
 
-- **Full MTL:** the full MTL record goes to a sidecar manifest (future
-  artifact; not created by this document). **PROPOSED.**
+- **Sidecar recording per scene (required):** `PROCESSING_LEVEL`,
+  `LANDSAT_PRODUCT_ID`, `PROCESSING_SOFTWARE_VERSION`,
+  `ALGORITHM_SOURCE_SURFACE_REFLECTANCE`, `WRS_PATH`/`WRS_ROW`,
+  `TARGET_WRS_PATH`/`TARGET_WRS_ROW`, `COLLECTION_CATEGORY`,
+  `CLOUD_COVER`, `CLOUD_COVER_LAND`, `SCENE_CENTER_TIME`, and the full
+  MTL record.
 - **Access route:** owner-manual EarthExplorer first (login requirement
   **VERIFIED 2026-12-14** in `DATA_AUDIT.md`). Scripted routes are later and
   require separate approval. Discovery catalogs are not the pinned product.
   **PROPOSED.**
-- **Path/row procedure (no path/row values asserted):**
-  1. Owner search with Duck and Hatteras anchors.
-  2. Export the test-season scene list.
-  3. Record `WRS_PATH`/`WRS_ROW` + target per scene.
-  4. Take the minimal covering set.
-  5. Deduplicate by `LANDSAT_PRODUCT_ID`, never by date.
-  6. Log same-date overlaps.
-  Path/row values: **TO-CONFIRM-AT-ACCESS** (none asserted here). **PROPOSED.**
+- **Path/row procedure:** 1. Owner search with Duck and Hatteras anchors.
+  2. Export the test-season scene list. 3. Record `WRS_PATH`/`WRS_ROW` +
+  target per scene. 4. Take the minimal covering set (actual footprints,
+  not bboxes, at access). 5. Deduplicate by `LANDSAT_PRODUCT_ID`, never by
+  date. 6. Log same-date overlaps. Dry-run discovery evidence (2026-12-14,
+  metadata-only, no download): WRS paths 013/014 rows 035/036 returned for
+  the pilot bbox; the 014/036 scene does not cover Duck — candidate
+  `LC08_L2SP_014035_20190922_20200826_02_T1` is recorded in the review as
+  recommended single-scene smoke candidate **pending separate download
+  GO + size verification** (not authorized by this amendment).
+  **PROPOSED.**
 - **Upgrade VERIFY → pinned requires ALL of:** (a) USGS-primary evidence
-  archived and dated; (b) ≥1 real MTL per sensor matching the pinned values;
-  (c) path/row coverage evidence; (d) terms verified; (e) an approved
-  register batch. Until all five hold, the pin stays **PROPOSED**.
+  archived and dated; (b) ≥1 real MTL per sensor (L8 and L9) matching the
+  pinned SR scaling, QA, and algorithm-source values; (c) path/row +
+  actual-footprint coverage evidence for the full corridor; (d) terms
+  verified; (e) an approved register batch. Until all five hold, the pin
+  stays **PROPOSED**. An availability gap at access remains a **STOP**
+  plus amendment by decision record.
 
 ## Decision D2 — MODIS dropped from Phase 2 v1
 
