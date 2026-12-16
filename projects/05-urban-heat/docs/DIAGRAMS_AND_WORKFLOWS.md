@@ -2,7 +2,7 @@
 
 **Project ID:** 05<br>
 **Owner:** Yugwardhan<br>
-**Status:** Architecture/workflow blueprint (implementation status must be verified separately)
+**Status:** Prototype implemented (offline multi-summer Nagpur fixture, NASA POWER client, FastAPI service on port 8005, interactive dashboard, and pytest suite; live Landsat/MODIS Earthdata granule download pending)
 
 ## 1. Problem and objective
 Analyze land-surface temperature patterns and identify persistent urban thermal hotspots. Satellite LST is not identical to near-surface air temperature.

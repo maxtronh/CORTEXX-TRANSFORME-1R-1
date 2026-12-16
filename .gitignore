@@ -20,3 +20,4 @@ data/interim/
 *.gz
 .DS_Store
 Thumbs.db
+/projects/05-urban-heat/src/urban_heat_intelligence.egg-info/

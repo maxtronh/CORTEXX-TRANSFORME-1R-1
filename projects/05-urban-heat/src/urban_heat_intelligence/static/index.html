@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NASA 20X — Project 05: Urban Heat Intelligence AI</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <span class="badge">NASA 20X · PROJECT 05</span>
+      <h1>Urban Heat Intelligence AI</h1>
+      <p class="subtitle">QA-Screened Land Surface Temperature (LST), Hotspot Persistence &amp; Cooling Counterfactuals</p>
+    </div>
+    <div class="header-actions">
+      <a id="exportCsvBtn" class="btn btn-secondary" href="#">Export CSV</a>
+      <a id="exportGeojsonBtn" class="btn btn-secondary" href="#">Export GeoJSON</a>
+    </div>
+  </header>
+
+  <div class="caveat-banner">
+    <strong>Scientific Caveat:</strong> Satellite LST measures radiative skin temperature at ~10:30 AM overpass — <strong>not</strong> 2 m ambient air temperature felt by residents. Current default dataset uses the synthetic Nagpur pilot fixture for offline verification.
+  </div>
+
+  <main class="container">
+    <section class="controls-card">
+      <h2>Scenario &amp; Hotspot Parameters</h2>
+      <div class="control-grid">
+        <label>
+          <span>UHI Anomaly Threshold (ΔT °C): <strong id="threshVal">2.5</strong></span>
+          <input id="uhiThreshold" type="range" min="1.0" max="5.0" step="0.5" value="2.5" />
+        </label>
+        <label>
+          <span>Tree Canopy Greening (+ΔNDVI): <strong id="ndviVal">0.15</strong></span>
+          <input id="ndviIncrease" type="range" min="0.00" max="0.40" step="0.05" value="0.15" />
+        </label>
+        <label>
+          <span>Cool Roof / Albedo (-ΔNDBI): <strong id="ndbiVal">0.10</strong></span>
+          <input id="ndbiDecrease" type="range" min="0.00" max="0.40" step="0.05" value="0.10" />
+        </label>
+        <button id="runAnalysisBtn" class="btn btn-primary">Run Urban Heat Analysis</button>
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <h2>30 m Surface UHI Anomaly Map (Nagpur Pilot Grid)</h2>
+          <span id="dataModePill" class="pill">Loading...</span>
+        </div>
+        <p class="card-desc">Cell values show mean skin LST (°C) and urban-rural ΔT (°C). White border = persistent multi-summer hotspot.</p>
+        <div id="heatGrid" class="heat-grid"></div>
+        <div class="legend">
+          <span>Cooler / Rural</span>
+          <div class="legend-bar"></div>
+          <span>Intense SUHI Hotspot</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cooling Counterfactual &amp; Downscaling Diagnostics</h2>
+        <div id="counterfactualBox" class="diag-box"></div>
+        <h3>1 km MODIS → 30 m Landsat Ridge Downscaling</h3>
+        <div id="downscalingBox" class="diag-box"></div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>Priority Hotspot Clusters</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Neighborhood</th>
+                <th>Cells</th>
+                <th>Mean LST</th>
+                <th>Mean ΔT</th>
+                <th>Persistence</th>
+              </tr>
+            </thead>
+            <tbody id="clustersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Skin LST vs. 2 m Air Temperature Validation</h2>
+          <span class="pill pill-info">Quality Gate</span>
+        </div>
+        <p id="validationSummary" class="card-desc"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Station</th>
+                <th>Date</th>
+                <th>Skin LST</th>
+                <th>2 m Air</th>
+                <th>Skin − Air</th>
+              </tr>
+            </thead>
+            <tbody id="validationTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
