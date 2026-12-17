@@ -24,12 +24,13 @@ def test_quality_report_accepts_valid_dataset_and_hashes_source():
 @pytest.mark.offline
 def test_quality_report_detects_duplicate_spkid_and_bad_physics():
     frame = valid_frame()
+    frame.loc[1, "eccentricity"] = 0.2
     frame.loc[1, "semi_major_axis_au"] = -1
     report = build_quality_report(frame)
     checks = {issue["check"] for issue in report["issues"]}
     assert report["status"] == "failed"
     assert report["duplicate_spkid_rows"] == 1
-    assert "nonpositive_value" in checks
+    assert "bound_orbit_elements" in checks
 
 
 @pytest.mark.offline
@@ -57,8 +58,8 @@ def test_quality_report_allows_hyperbolic_orbit_semimajor_axis_sign():
     frame = valid_frame()
     frame.loc[0, "eccentricity"] = 1.2
     frame.loc[0, "semi_major_axis_au"] = -2.5
-    frame.loc[0, "orbital_period_days"] = None
+    frame.loc[0, "orbital_period_days"] = -100.0
     report = build_quality_report(frame)
     checks = {issue["check"] for issue in report["issues"]}
-    assert "bound_orbit_axis" not in checks
+    assert "bound_orbit_elements" not in checks
     assert not any(issue["severity"] == "error" for issue in report["issues"])
