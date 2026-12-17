@@ -50,7 +50,7 @@ async function request<T>(path: string): Promise<T> {
 
 export const neoApi = {
   health: () => request<Health>("/api/v1/health"),
-  sources: () => request<Array<{ id: string; name: string; documentation_url: string }>>("/api/v1/sources"),
+  sources: () => request<Array<{ id: string; name: string; url: string; purpose: string }>>("/api/v1/sources"),
   approaches: (query = "?limit=100") => request<CADResponse>(`/api/v1/approaches${query}`),
   object: (designation: string) => request<SBDBResponse>(`/api/v1/objects/${encodeURIComponent(designation)}`),
 };
