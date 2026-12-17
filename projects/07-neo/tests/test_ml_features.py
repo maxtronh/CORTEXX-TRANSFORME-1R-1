@@ -11,8 +11,8 @@ def _feature_tools():
 def sample_frame():
     pd, columns, _ = _feature_tools()
     return pd.DataFrame([
-        {"spkid": "2000433", "orbit_class": "Amor", **{c: 1.0 for c in columns}},
-        {"spkid": "2000719", "orbit_class": "Apollo", **{c: None for c in columns}},
+        {"spkid": "2000433", "orbit_class": "Amor", **dict.fromkeys(columns, 1.0)},
+        {"spkid": "2000719", "orbit_class": "Apollo", **dict.fromkeys(columns)},
     ])
 
 
