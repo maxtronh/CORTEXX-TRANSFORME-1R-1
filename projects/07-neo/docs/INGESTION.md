@@ -54,3 +54,24 @@ The initial Alembic baseline intentionally refuses downgrade because its origina
 schema creation uses SQLAlchemy metadata-wide creation; dropping all metadata tables
 could destroy unrelated or user data. Take backups and write reviewed forward
 migrations for schema evolution.
+
+
+## Phase 2 verification checklist
+
+Run these commands from `projects/07-neo` in a Python 3.11+ environment:
+
+```bash
+pip install -e ".[backend,dev]"
+pytest tests/test_ingestion.py tests/test_backend_persistence.py tests/test_backend.py -q
+ruff check src tests
+NEO_DATABASE_URL="sqlite:///./phase2-verification.db" alembic upgrade head
+```
+
+Then start the API with the same database URL and verify the read endpoints against
+the migrated database. Remove the temporary verification database only after
+confirming it contains no user data. Do not run `alembic downgrade` against a
+database containing data: the initial baseline deliberately blocks downgrade.
+
+The repository connector can inspect GitHub source, commits, workflow runs and CI
+statuses, but it does not execute this project's Python or frontend build locally.
+A successful commit or empty GitHub status response is not a passing test result.
