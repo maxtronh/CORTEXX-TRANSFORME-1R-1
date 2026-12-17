@@ -23,6 +23,11 @@ backend = [
     "sqlalchemy>=2.0.25",
     "alembic>=1.13.0",
 ]
+ml = [
+    "pandas>=2.1.0",
+    "scikit-learn>=1.4.0",
+    "joblib>=1.3.0",
+]
 dev = [
     "pytest>=7.4.0",
     "pytest-mock>=3.12.0",
