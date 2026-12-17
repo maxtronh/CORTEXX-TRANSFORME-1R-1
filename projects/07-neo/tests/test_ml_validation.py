@@ -50,3 +50,15 @@ def test_training_refuses_dataset_with_quality_errors(tmp_path):
     frame.to_csv(source, index=False)
     with pytest.raises(ValueError, match="scientific quality validation"):
         train(source, tmp_path / "model.joblib")
+
+
+@pytest.mark.offline
+def test_quality_report_allows_hyperbolic_orbit_semimajor_axis_sign():
+    frame = valid_frame()
+    frame.loc[0, "eccentricity"] = 1.2
+    frame.loc[0, "semi_major_axis_au"] = -2.5
+    frame.loc[0, "orbital_period_days"] = None
+    report = build_quality_report(frame)
+    checks = {issue["check"] for issue in report["issues"]}
+    assert "bound_orbit_axis" not in checks
+    assert not any(issue["severity"] == "error" for issue in report["issues"])

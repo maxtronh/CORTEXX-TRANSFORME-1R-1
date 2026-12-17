@@ -1,0 +1,60 @@
+name: Project 07 JPL Dataset Experiment
+
+on:
+  push:
+    branches:
+      - feat/project-07-platform-foundation
+    paths:
+      - ".github/workflows/project-07-jpl-data.yml"
+      - "projects/07-neo/docs/JPL_DATASET_PIPELINE.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-07-jpl-data-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch-validate-train:
+    name: Fetch, validate, and evaluate JPL NEO dataset
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: projects/07-neo
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: projects/07-neo/pyproject.toml
+
+      - name: Install ML and development dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[ml,dev]"
+
+      - name: Fetch official JPL SBDB NEO dataset
+        run: neo-fetch-jpl-neo --output-dir artifacts/jpl-neo --page-size 5000
+
+      - name: Validate dataset and write quality report
+        run: neo-validate-jpl-dataset --input artifacts/jpl-neo/jpl-neo-training.csv --output artifacts/jpl-neo/quality-report.json
+
+      - name: Train experimental orbit-class baseline
+        run: python -m neo_api.ml.train_orbit_class --input artifacts/jpl-neo/jpl-neo-training.csv --output artifacts/orbit-class.joblib
+
+      - name: Upload dataset, raw source pages, quality report, and model metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-07-jpl-neo-research-${{ github.run_number }}
+          path: |
+            projects/07-neo/artifacts/jpl-neo/
+            projects/07-neo/artifacts/orbit-class.joblib
+            projects/07-neo/artifacts/orbit-class.joblib.metadata.json
+          if-no-files-found: warn
+          retention-days: 14

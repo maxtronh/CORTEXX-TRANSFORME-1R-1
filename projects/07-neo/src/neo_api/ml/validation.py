@@ -14,7 +14,7 @@ NONNEGATIVE_COLUMNS = (
     "eccentricity", "inclination_deg", "perihelion_distance_au",
     "moid_au", "orbital_period_days", "diameter_km",
 )
-POSITIVE_COLUMNS = ("semi_major_axis_au", "orbital_period_days", "diameter_km")
+POSITIVE_COLUMNS = ("diameter_km",)
 ANGLE_COLUMNS = (
     "inclination_deg", "longitude_ascending_node_deg",
     "argument_perihelion_deg", "mean_anomaly_deg",
@@ -77,6 +77,10 @@ def build_quality_report(frame: pd.DataFrame, source_bytes: bytes | None = None)
         values = numeric[column].dropna()
         if (values <= 0).any():
             issues.append({"severity": "error", "check": "nonpositive_value", "message": f"{column} must be greater than zero"})
+    bound_orbits = numeric["eccentricity"].notna() & (numeric["eccentricity"] < 1)
+    invalid_bound_axis = bound_orbits & numeric["semi_major_axis_au"].notna() & (numeric["semi_major_axis_au"] <= 0)
+    if invalid_bound_axis.any():
+        issues.append({"severity": "error", "check": "bound_orbit_axis", "message": "Elliptical solutions (eccentricity < 1) require positive semi-major axis"})
     inclination = numeric["inclination_deg"].dropna()
     if ((inclination < 0) | (inclination > 180)).any():
         issues.append({"severity": "error", "check": "inclination_range", "message": "inclination_deg must be within [0, 180]"})

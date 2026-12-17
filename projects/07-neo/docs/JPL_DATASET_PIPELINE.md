@@ -38,3 +38,7 @@ The training command requires all provenance columns and refuses quality failure
 The target is JPL's own orbit-class label and the features are orbital/physical quantities from the same SBDB record. This is a label-reproduction baseline, not independent orbit determination or discovery. Random stratified holdout is a first diagnostic only; it does not establish generalization across time, orbit updates, or independent sources. No output from this classifier represents close-approach prediction, collision probability, or impact risk.
 
 No real dataset or trained model artifact is committed by this code change. Fetch and run the pipeline in a controlled environment, then review the generated manifest and quality report before treating any model metrics as real-data results.
+
+
+## Automated research run
+The feature branch includes a manual GitHub Actions workflow, `.github/workflows/project-07-jpl-data.yml`. Its initial branch update triggers one fetch/validate/train run; later runs can be started manually from the repository Actions tab. It uses only the public JPL endpoint and uploads the raw source pages, CSV, quality report and model metadata as a short-lived research artifact. The workflow does not publish a production model or deploy anything.

@@ -10,7 +10,7 @@ A curated CSV must include `spkid`, `orbit_class`, and the feature columns liste
 Include `source_name`, `source_url`, `source_version`, and `fetched_at` in curated exports. Missing provenance is a warning in the initial validator, but a verified research training run should not be promoted without it. Preserve the original downloaded response and its retrieval timestamp separately; do not reconstruct missing source history.
 
 ## Validation policy
-- Missing IDs/labels, duplicate SPK-IDs, non-finite values, negative orbital/physical values, non-positive semi-major axis/period/diameter, and inclination outside 0–180 degrees fail validation.
+- Missing IDs/labels, duplicate SPK-IDs, non-finite values, negative orbital/physical values, non-positive diameter, and non-positive semi-major axis for elliptical solutions, and inclination outside 0–180 degrees fail validation.
 - Non-numeric values and missing features are reported explicitly. Missing values may be imputed only inside the training pipeline, fitted on training data.
 - Unusual angle values are warnings, not automatic corrections.
 - Eccentricity is not capped at 1: hyperbolic solutions can exist, and filtering them requires a documented experiment-specific policy.
