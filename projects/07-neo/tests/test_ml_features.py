@@ -17,7 +17,7 @@ def sample_frame():
 
 
 def test_prepare_frame_keeps_missing_measurements_for_imputation():
-    pd, columns, prepare = _feature_tools()
+    _pd, columns, prepare = _feature_tools()
     X, y = prepare(sample_frame())
     assert list(X.columns) == list(columns)
     assert X.iloc[1].isna().all()
