@@ -6,7 +6,7 @@ To monitor vegetation and soil-moisture conditions for the Central Valley, Calif
 
 ## Project Owner
 
-**Sumit**
+**Manthan**
 
 ## Real-World Problem
 
