@@ -43,6 +43,8 @@ function App() {
   const [objectRecord, setObjectRecord] = useState<SBDBObject | null>(null);
   const [objectState, setObjectState] = useState<"idle" | "loading" | "live" | "error">("idle");
   const [objectError, setObjectError] = useState("");
+  const [objectApiVersion, setObjectApiVersion] = useState("unknown");
+  const [objectRequestedAt, setObjectRequestedAt] = useState("");
 
   useEffect(() => {
     neoApi.health().then((result) => {
@@ -65,6 +67,8 @@ function App() {
       const response = await neoApi.object(designation);
       if (!response.object) throw new Error("JPL response did not contain an object record.");
       setObjectRecord(response.object);
+      setObjectApiVersion(response.api_version || "unknown");
+      setObjectRequestedAt(response.request_timestamp || "");
       setObjectState("live");
     } catch (error) {
       setObjectRecord(null);
@@ -115,9 +119,10 @@ function App() {
   );
 }
 
-function ExplorerPage({ query, setQuery, record, state, error, onLookup }: {
+function ExplorerPage({ query, setQuery, record, state, error, onLookup, apiVersion, requestedAt }: {
   query: string; setQuery: (value: string) => void; record: SBDBObject | null;
   state: "idle" | "loading" | "live" | "error"; error: string; onLookup: () => void;
+  apiVersion: string; requestedAt: string;
 }) {
   const orbit = record?.orbit;
   const physical = record?.phys_par;
@@ -134,7 +139,7 @@ function ExplorerPage({ query, setQuery, record, state, error, onLookup }: {
     </section>
     <section className="panel orbit-elements"><div className="panel-heading"><div><span className="panel-kicker">ORBITAL SOLUTION</span><h3>Published orbital elements</h3><p>Source values retained as reported by SBDB.</p></div><span className="tag-neutral">{orbit?.epoch_cal || (orbit?.epoch != null ? "JD " + orbit.epoch : "Epoch unavailable")}</span></div>
       <div className="element-grid"><Fact label="Semi-major axis (AU)" value={orbit?.a} /><Fact label="Eccentricity" value={orbit?.e} /><Fact label="Inclination (°)" value={orbit?.i} /><Fact label="Perihelion (AU)" value={orbit?.q} /><Fact label="Ascending node (°)" value={orbit?.om} /><Fact label="Argument perihelion (°)" value={orbit?.w} /><Fact label="Mean anomaly (°)" value={orbit?.ma} /><Fact label="MOID (AU)" value={orbit?.moid} /><Fact label="Orbital period (days)" value={orbit?.per} /></div>
-    </section></>}
+    </section><div className="provenance-strip"><span>SBDB API version: <b>{apiVersion}</b></span><span>Requested: <b>{requestedAt ? new Date(requestedAt).toLocaleString() : "Not supplied"}</b></span></div></>}
   </div>;
 }
 
