@@ -5,7 +5,14 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..db.models import CloseApproach, DataSource, IngestionRun, NEOObject, OrbitalSolution, ValidationResult
+from ..db.models import (
+    CloseApproach,
+    DataSource,
+    IngestionRun,
+    NEOObject,
+    OrbitalSolution,
+    ValidationResult,
+)
 from ..models.cad import CADResponse
 from ..models.sbdb import SBDBResponse
 
