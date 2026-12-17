@@ -88,7 +88,8 @@ def list_objects(
     return [{
         "spkid": row.spkid, "designation": row.primary_designation, "name": row.name,
         "is_neo": row.is_neo, "is_pha": row.is_pha, "orbit_class": (
-            row.orbital_solutions[-1].orbit_class if row.orbital_solutions else None
+            max(row.orbital_solutions, key=lambda item: item.fetched_at).orbit_class
+            if row.orbital_solutions else None
         ),
         "source_version": row.source_version, "fetched_at": row.fetched_at.isoformat(),
     } for row in records]
