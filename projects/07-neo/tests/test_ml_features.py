@@ -20,6 +20,7 @@ def test_prepare_frame_keeps_missing_measurements_for_imputation():
     _pd, columns, prepare = _feature_tools()
     X, y = prepare(sample_frame())
     assert list(X.columns) == list(columns)
+    assert "diameter_km" not in columns
     assert X.iloc[1].isna().all()
     assert y.tolist() == ["Amor", "Apollo"]
 

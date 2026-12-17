@@ -63,3 +63,11 @@ def test_quality_report_allows_hyperbolic_orbit_semimajor_axis_sign():
     checks = {issue["check"] for issue in report["issues"]}
     assert "bound_orbit_elements" not in checks
     assert not any(issue["severity"] == "error" for issue in report["issues"])
+
+
+@pytest.mark.offline
+def test_quality_report_tracks_optional_diameter_without_requiring_it():
+    frame = valid_frame()
+    report = build_quality_report(frame)
+    assert report["status"] == "passed_with_warnings"
+    assert report["missing_optional_values"]["diameter_km"] == len(frame)

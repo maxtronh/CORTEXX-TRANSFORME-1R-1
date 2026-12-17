@@ -15,6 +15,8 @@ NONNEGATIVE_COLUMNS = (
     "moid_au", "diameter_km",
 )
 POSITIVE_COLUMNS = ("diameter_km",)
+OPTIONAL_QUALITY_COLUMNS = ("diameter_km",)
+RARE_CLASS_WARNING_THRESHOLD = 30
 ANGLE_COLUMNS = (
     "inclination_deg", "longitude_ascending_node_deg",
     "argument_perihelion_deg", "mean_anomaly_deg",
@@ -58,22 +60,38 @@ def build_quality_report(frame: pd.DataFrame, source_bytes: bytes | None = None)
     numeric: dict[str, pd.Series] = {}
     missing_values: dict[str, int] = {}
     non_numeric: dict[str, int] = {}
-    for column in FEATURE_COLUMNS:
+    optional_missing_values: dict[str, int] = {}
+    optional_non_numeric: dict[str, int] = {}
+    for column in (*FEATURE_COLUMNS, *OPTIONAL_QUALITY_COLUMNS):
+        if column not in frame.columns:
+            optional_missing_values[column] = int(len(frame))
+            optional_non_numeric[column] = 0
+            continue
         converted = pd.to_numeric(frame[column], errors="coerce")
         numeric[column] = converted
-        missing_values[column] = int(converted.isna().sum())
-        non_numeric[column] = int((frame[column].notna() & converted.isna()).sum())
-        if non_numeric[column]:
-            issues.append({"severity": "error", "check": "numeric_parse", "message": f"{column}: {non_numeric[column]} non-numeric values"})
+        missing_count = int(converted.isna().sum())
+        non_numeric_count = int((frame[column].notna() & converted.isna()).sum())
+        if column in FEATURE_COLUMNS:
+            missing_values[column] = missing_count
+            non_numeric[column] = non_numeric_count
+        else:
+            optional_missing_values[column] = missing_count
+            optional_non_numeric[column] = non_numeric_count
+        if non_numeric_count:
+            issues.append({"severity": "error", "check": "numeric_parse", "message": f"{column}: {non_numeric_count} non-numeric values"})
         finite = converted.dropna()
         if not np.isfinite(finite.to_numpy(dtype=float)).all():
             issues.append({"severity": "error", "check": "non_finite", "message": f"{column} contains infinite values"})
 
     for column in NONNEGATIVE_COLUMNS:
+        if column not in numeric:
+            continue
         values = numeric[column].dropna()
         if (values < 0).any():
             issues.append({"severity": "error", "check": "negative_value", "message": f"{column} contains negative values"})
     for column in POSITIVE_COLUMNS:
+        if column not in numeric:
+            continue
         values = numeric[column].dropna()
         if (values <= 0).any():
             issues.append({"severity": "error", "check": "nonpositive_value", "message": f"{column} must be greater than zero"})
@@ -99,6 +117,13 @@ def build_quality_report(frame: pd.DataFrame, source_bytes: bytes | None = None)
     for column, count in provenance_missing_values.items():
         if count:
             issues.append({"severity": "warning", "check": "provenance_value_missing", "message": f"{column}: {count} rows have missing provenance"})
+    class_counts = labels.dropna().value_counts().sort_index()
+    rare_classes = {str(k): int(count) for k, count in class_counts.items() if count < RARE_CLASS_WARNING_THRESHOLD}
+    if rare_classes:
+        issues.append({"severity": "warning", "check": "rare_classes", "message": f"Classes below {RARE_CLASS_WARNING_THRESHOLD} rows: {rare_classes}"})
+    for column, count in optional_missing_values.items():
+        if len(frame) and count / len(frame) >= 0.8:
+            issues.append({"severity": "warning", "check": "high_missingness", "message": f"{column}: {count}/{len(frame)} values missing; review before use as a model feature"})
     errors = sum(issue["severity"] == "error" for issue in issues)
     report.update({
         "provenance_missing_values": provenance_missing_values,
@@ -108,7 +133,10 @@ def build_quality_report(frame: pd.DataFrame, source_bytes: bytes | None = None)
         "duplicate_spkid_rows": duplicate_ids,
         "missing_feature_values": missing_values,
         "non_numeric_feature_values": non_numeric,
-        "class_counts": {str(k): int(v) for k, v in labels.dropna().value_counts().sort_index().items()},
+        "missing_optional_values": optional_missing_values,
+        "non_numeric_optional_values": optional_non_numeric,
+        "class_counts": {str(k): int(v) for k, v in class_counts.items()},
+        "rare_class_counts": rare_classes,
         "dataset_sha256": hashlib.sha256(source_bytes).hexdigest() if source_bytes is not None else None,
         "issues": issues,
     })

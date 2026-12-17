@@ -35,7 +35,7 @@ python -m neo_api.ml.train_orbit_class --input artifacts/jpl-neo/jpl-neo-trainin
 The training command requires all provenance columns and refuses quality failures. It records the input CSV SHA-256, quality report, class counts, feature list, scikit-learn version, split seed and baseline/model metrics in the model metadata sidecar.
 
 ## Scientific interpretation
-The target is JPL's own orbit-class label and the features are orbital/physical quantities from the same SBDB record. This is a label-reproduction baseline, not independent orbit determination or discovery. Random stratified holdout is a first diagnostic only; it does not establish generalization across time, orbit updates, or independent sources. No output from this classifier represents close-approach prediction, collision probability, or impact risk.
+The target is JPL's own orbit-class label and the features are orbital quantities from the same SBDB record. This is a label-reproduction baseline, not independent orbit determination or discovery. Diameter is retained for quality analysis but excluded from model features until coverage improves. Rare classes with fewer than 30 examples are flagged and their per-class metrics are unstable. Random stratified holdout is a first diagnostic only; it does not establish generalization across time, orbit updates, or independent sources. No output from this classifier represents close-approach prediction, collision probability, or impact risk.
 
 No real dataset or trained model artifact is committed by this code change. Fetch and run the pipeline in a controlled environment, then review the generated manifest and quality report before treating any model metrics as real-data results.
 

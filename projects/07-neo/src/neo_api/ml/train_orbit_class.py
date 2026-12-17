@@ -12,7 +12,13 @@ import pandas as pd
 import sklearn
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
+from sklearn.metrics import (
+    accuracy_score,
+    balanced_accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+)
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
@@ -52,6 +58,8 @@ def train(input_path: Path, output_path: Path) -> dict[str, object]:
     metrics = {
         "accuracy": float(accuracy_score(y_test, predicted)),
         "macro_f1": float(f1_score(y_test, predicted, average="macro", zero_division=0)),
+        "balanced_accuracy": float(balanced_accuracy_score(y_test, predicted)),
+        "majority_baseline_balanced_accuracy": float(balanced_accuracy_score(y_test, baseline_predictions)),
         "majority_baseline_accuracy": float(accuracy_score(y_test, baseline_predictions)),
         "majority_baseline_macro_f1": float(f1_score(
             y_test, baseline_predictions, average="macro", zero_division=0
@@ -73,6 +81,8 @@ def train(input_path: Path, output_path: Path) -> dict[str, object]:
         "train_rows": int(len(y_train)),
         "test_rows": int(len(y_test)),
         "class_counts": {str(k): int(v) for k, v in counts.items()},
+        "rare_class_counts_below_30": {str(k): int(v) for k, v in counts.items() if v < 30},
+        "evaluation_status": "exploratory_rare_class_support" if any(v < 30 for v in counts) else "exploratory_random_holdout",
         "feature_columns": list(FEATURE_COLUMNS),
         "metrics": metrics,
         "quality_report": quality_report,
@@ -81,6 +91,9 @@ def train(input_path: Path, output_path: Path) -> dict[str, object]:
             "Research baseline only; not an orbit propagator or impact-risk model.",
             "Random holdout metrics may not represent future/time-shifted performance.",
             "Review source provenance, label definitions, and class imbalance before use.",
+            "Orbit-class labels are defined from orbital properties also supplied as features; high scores are label reproduction, not independent discovery.",
+            "Per-class estimates are unstable for any class with fewer than 30 source rows.",
+            "Diameter is retained in the dataset quality report but excluded from training features until coverage improves.",
         ],
     }
     output_path.with_suffix(output_path.suffix + ".metadata.json").write_text(

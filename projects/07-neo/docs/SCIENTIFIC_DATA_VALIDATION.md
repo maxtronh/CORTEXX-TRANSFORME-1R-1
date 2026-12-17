@@ -10,9 +10,10 @@ A curated CSV must include `spkid`, `orbit_class`, and the feature columns liste
 Include `source_name`, `source_url`, `source_version`, and `fetched_at` in curated exports. Missing provenance is a warning in the initial validator, but a verified research training run should not be promoted without it. Preserve the original downloaded response and its retrieval timestamp separately; do not reconstruct missing source history.
 
 ## Validation policy
-- Missing IDs/labels, duplicate SPK-IDs, non-finite values, negative orbital/physical values, non-positive diameter, and non-positive semi-major axis/orbital period for elliptical solutions (eccentricity below 1). Negative semi-major axis or period values are not rejected solely on sign for hyperbolic solutions, and inclination outside 0–180 degrees fail validation.
+- Missing IDs/labels, duplicate SPK-IDs, non-finite values, negative eccentricity/inclination/perihelion/MOID/diameter, non-positive diameter, and invalid elliptical-orbit elements fail validation. For bound elliptical solutions (eccentricity below 1), semi-major axis and a present orbital period must be positive. Negative semi-major axis or period values are not rejected solely on sign for hyperbolic solutions.
+- Diameter remains in the source dataset and quality report, but is excluded from model features when coverage is very low. The current JPL sample had over 97% missing diameter values.
 - Non-numeric values and missing features are reported explicitly. Missing values may be imputed only inside the training pipeline, fitted on training data.
-- Unusual angle values are warnings, not automatic corrections.
+- Unusual angle values are warnings, not automatic corrections. Rare classes with fewer than 30 source rows are flagged; per-class metrics for them are unstable.
 - Eccentricity is not capped at 1: hyperbolic solutions can exist, and filtering them requires a documented experiment-specific policy.
 - These checks are data-quality flags, not impact probability or hazard scores.
 

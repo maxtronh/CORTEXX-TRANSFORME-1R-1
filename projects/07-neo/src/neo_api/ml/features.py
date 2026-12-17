@@ -7,7 +7,7 @@ FEATURE_COLUMNS = (
     "semi_major_axis_au", "eccentricity", "inclination_deg",
     "longitude_ascending_node_deg", "argument_perihelion_deg",
     "mean_anomaly_deg", "perihelion_distance_au", "moid_au",
-    "orbital_period_days", "absolute_magnitude_h", "diameter_km",
+    "orbital_period_days", "absolute_magnitude_h",
 )
 TARGET_COLUMN = "orbit_class"
 IDENTIFIER_COLUMN = "spkid"
