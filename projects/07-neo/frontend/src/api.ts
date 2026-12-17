@@ -55,4 +55,10 @@ export const neoApi = {
   sources: () => request<Array<{ id: string; name: string; url: string; purpose: string }>>("/api/v1/sources"),
   approaches: (query = "?limit=100") => request<CADResponse>(`/api/v1/approaches${query}`),
   object: (designation: string) => request<SBDBResponse>(`/api/v1/objects/${encodeURIComponent(designation)}`),
+  storedObjects: (limit = 100) => request<StoredNEOObject[]>(`/api/v1/database/objects?limit=${limit}`),
+  storedApproaches: (limit = 100) => request<StoredApproach[]>(`/api/v1/database/approaches?limit=${limit}`),
+  ingestionRuns: (limit = 50) => request<IngestionRun[]>(`/api/v1/database/ingestion-runs?limit=${limit}`),
 };
+export type StoredNEOObject = { spkid:string; designation:string|null; name:string|null; is_neo:boolean|null; is_pha:boolean|null; orbit_class:string|null; source_version:string|null; fetched_at:string; };
+export type StoredApproach = { designation:string|null; spkid:string; date:string; body:string; distance_au:number|null; distance_min_au:number|null; distance_max_au:number|null; relative_velocity_km_s:number|null; time_uncertainty:string|null; source_version:string|null; fetched_at:string; };
+export type IngestionRun = { id:number; source_id:number; status:string; started_at:string; finished_at:string|null; records_seen:number; records_written:number; error_summary:string|null; request_params:Record<string,unknown>; };

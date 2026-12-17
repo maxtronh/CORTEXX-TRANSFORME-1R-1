@@ -9,7 +9,7 @@ import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip,
   XAxis, YAxis,
 } from "recharts";
-import { neoApi, type CADApproach, type DataSource, type Health, type SBDBObject } from "./api";
+import { neoApi, type CADApproach, type DataSource, type Health, type SBDBObject, type StoredNEOObject, type StoredApproach, type IngestionRun } from "./api";
 
 const approachTrend = [
   { month: "Jan", count: 18 }, { month: "Feb", count: 24 },
@@ -29,7 +29,7 @@ const objects = [
 
 const navGroups = [
   { label: "WORKSPACE", items: [{ name: "Overview", icon: Gauge }, { name: "Asteroid Explorer", icon: Telescope }, { name: "Approach Timeline", icon: Activity }, { name: "Orbit Visualizer", icon: Orbit }] },
-  { label: "INTELLIGENCE", items: [{ name: "Analytics Studio", icon: Waves }, { name: "Data Sources", icon: Database }] },
+  { label: "INTELLIGENCE", items: [{ name: "Analytics Studio", icon: Waves }, { name: "Data Sources", icon: Database }, { name: "Database Explorer", icon: Database }] },
 ];
 
 function App() {
@@ -47,6 +47,11 @@ function App() {
   const [objectError, setObjectError] = useState("");
   const [objectApiVersion, setObjectApiVersion] = useState("unknown");
   const [objectRequestedAt, setObjectRequestedAt] = useState("");
+  const [storedObjects, setStoredObjects] = useState<StoredNEOObject[]>([]);
+  const [storedApproaches, setStoredApproaches] = useState<StoredApproach[]>([]);
+  const [ingestionRuns, setIngestionRuns] = useState<IngestionRun[]>([]);
+  const [databaseState, setDatabaseState] = useState<"idle" | "loading" | "live" | "error">("idle");
+  const [databaseError, setDatabaseError] = useState("");
 
   useEffect(() => {
     neoApi.health().then((result) => {
@@ -62,6 +67,25 @@ function App() {
       setSourceState("live");
     }).catch(() => setSourceState("error"));
   }, []);
+
+  useEffect(() => {
+    if (active !== "Database Explorer") return;
+    let cancelled = false;
+    setDatabaseState("loading");
+    setDatabaseError("");
+    Promise.all([neoApi.storedObjects(), neoApi.storedApproaches(), neoApi.ingestionRuns()])
+      .then(([objectRows, approachRows, runRows]) => {
+        if (cancelled) return;
+        setStoredObjects(objectRows); setStoredApproaches(approachRows); setIngestionRuns(runRows);
+        setDatabaseState("live");
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setDatabaseError(error instanceof Error ? error.message : "Database API request failed.");
+        setDatabaseState("error");
+      });
+    return () => { cancelled = true; };
+  }, [active]);
 
   const filtered = objects.filter((item) => item.name.toLowerCase().includes(query.toLowerCase()));
   const lookupObject = async () => {
@@ -99,7 +123,9 @@ function App() {
         <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><div className="system-status"><span className={apiState === "online" ? "status-dot live" : "status-dot"} />{apiState === "online" ? "API connected" : apiState === "offline" ? "API unavailable" : "Checking API"} </div><button className="icon-button" aria-label="Search"><Search size={18} /></button><button className="icon-button" aria-label="Notifications"><Bell size={18} /><i /></button><div className="top-avatar">NX</div></div></header>
 
         <div className="content">
-          {active === "Asteroid Explorer" ? (
+          {active === "Database Explorer" ? (
+            <DatabaseExplorerPage objects={storedObjects} approaches={storedApproaches} runs={ingestionRuns} state={databaseState} error={databaseError} />
+          ) : active === "Asteroid Explorer" ? (
             <ExplorerPage query={objectQuery} setQuery={setObjectQuery} record={objectRecord} state={objectState} error={objectError} onLookup={lookupObject} apiVersion={objectApiVersion} requestedAt={objectRequestedAt} />
           ) : active === "Orbit Visualizer" ? (
             <OrbitVisualizer record={objectRecord} onExplore={() => setActive("Asteroid Explorer")} />
@@ -129,6 +155,30 @@ function App() {
       </main>
     </div>
   );
+}
+
+
+function DatabaseExplorerPage({ objects, approaches, runs, state, error }: {
+  objects: StoredNEOObject[]; approaches: StoredApproach[]; runs: IngestionRun[];
+  state: "idle" | "loading" | "live" | "error"; error: string;
+}) {
+  const fmt = (value:number|null, digits=6) => value == null ? "Not supplied" : value.toLocaleString(undefined,{maximumFractionDigits:digits});
+  return <div className="research-page">
+    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> PERSISTED RESEARCH DATA</div><h1>Database explorer<span>.</span></h1><p>Live reads from the configured database. No demo records are substituted.</p></div><span className={state==="live"?"live-badge":"tag-neutral"}>{state.toUpperCase()}</span></div>
+    {state==="loading" && <section className="panel empty-state">Loading persisted records…</section>}
+    {state==="error" && <section className="panel empty-state error-state"><strong>Database data unavailable</strong><p>{error}</p><p>Configure NEO_DATABASE_URL, apply the Alembic migration, and ingest records before opening this view.</p></section>}
+    {state==="live" && <>
+      <section className="metric-grid">
+        <Metric icon={<Telescope size={17}/>} label="Stored objects" value={String(objects.length)} change="Database" note="Persisted NEO records" tone="cyan"/>
+        <Metric icon={<Activity size={17}/>} label="Stored approaches" value={String(approaches.length)} change="Database" note="Persisted CAD records" tone="violet"/>
+        <Metric icon={<RefreshCw size={17}/>} label="Ingestion runs" value={String(runs.length)} change="History" note="Recorded ingestion activity" tone="blue"/>
+        <Metric icon={<Database size={17}/>} label="Successful runs" value={String(runs.filter(run=>run.status==="succeeded").length)} change="Recorded" note="Backend run status" tone="green"/>
+      </section>
+      <section className="panel table-panel"><div className="panel-heading table-heading"><div><span className="panel-kicker">DATABASE / NEO OBJECTS</span><h3>Persisted object catalog</h3><p>Source version and fetch timestamp retained.</p></div></div><div className="table-scroll"><table><thead><tr><th>DESIGNATION</th><th>NAME</th><th>SPK-ID</th><th>ORBIT CLASS</th><th>NEO / PHA</th><th>FETCHED AT</th></tr></thead><tbody>{objects.map(item=><tr key={item.spkid}><td>{item.designation??"Not supplied"}</td><td>{item.name??"Not supplied"}</td><td>{item.spkid}</td><td>{item.orbit_class??"Not supplied"}</td><td>{item.is_neo==null?"—":item.is_neo?"NEO":"Not NEO"} / {item.is_pha==null?"—":item.is_pha?"PHA":"Not PHA"}</td><td>{new Date(item.fetched_at).toLocaleString()}</td></tr>)}</tbody></table>{objects.length===0&&<div className="empty-state">Database connected; no objects stored.</div>}</div><div className="table-footer"><span>{objects.length} persisted object records</span><span>Source metadata preserved</span></div></section>
+      <section className="panel table-panel"><div className="panel-heading table-heading"><div><span className="panel-kicker">DATABASE / CLOSE APPROACHES</span><h3>Persisted approach records</h3><p>Source measurements and uncertainty are not recalculated.</p></div></div><div className="table-scroll"><table><thead><tr><th>OBJECT</th><th>DATE</th><th>BODY</th><th>DISTANCE (AU)</th><th>VELOCITY (KM/S)</th><th>TIME UNCERTAINTY</th></tr></thead><tbody>{approaches.map((item,index)=><tr key={item.spkid+item.date+index}><td>{item.designation??item.spkid}</td><td>{item.date}</td><td>{item.body}</td><td>{fmt(item.distance_au,9)}</td><td>{fmt(item.relative_velocity_km_s,5)}</td><td>{item.time_uncertainty??"Not supplied"}</td></tr>)}</tbody></table>{approaches.length===0&&<div className="empty-state">No close-approach records stored.</div>}</div><div className="table-footer"><span>{approaches.length} persisted approach records</span><span>Source uncertainty retained</span></div></section>
+      <section className="panel table-panel"><div className="panel-heading table-heading"><div><span className="panel-kicker">DATABASE / INGESTION HISTORY</span><h3>Recent ingestion runs</h3><p>Run status and record counts from persistence.</p></div></div><div className="table-scroll"><table><thead><tr><th>RUN</th><th>STATUS</th><th>STARTED</th><th>SEEN</th><th>WRITTEN</th><th>ERROR</th></tr></thead><tbody>{runs.map(run=><tr key={run.id}><td>#{run.id}</td><td>{run.status}</td><td>{new Date(run.started_at).toLocaleString()}</td><td>{run.records_seen}</td><td>{run.records_written}</td><td>{run.error_summary??"—"}</td></tr>)}</tbody></table>{runs.length===0&&<div className="empty-state">No ingestion runs recorded.</div>}</div><div className="table-footer"><span>{runs.length} recent runs</span><span>Audit history</span></div></section>
+    </>}
+  </div>;
 }
 
 function ApproachTimelinePage({ approaches, state }: { approaches: CADApproach[]; state: "loading" | "live" | "error" }) {
