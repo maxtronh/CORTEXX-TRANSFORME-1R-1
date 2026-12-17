@@ -1,0 +1,56 @@
+# Project 04 — Coastal Intelligence Status
+
+**Status date:** 2026-12-17  
+**Overall state:** BLOCKED_PENDING_OWNER_EVIDENCE_AND_ARCHITECT_DECISIONS  
+**Release readiness:** NOT READY
+
+## 1. Confirmed evidence state
+
+- R1/R2 shoreline reference captures are not available in the owner-provided evidence set.
+- The reported evidence root `metadata/provider_terms/` contains 0 files and 0 subdirectories; `raw/` contains 0 files.
+- `shoreline_reference/` is absent and no corresponding register entries are present.
+- The intake verifier status is `NOT_EXECUTED_NO_CAPTURES`.
+- REF-01 remains `BLOCKED_PENDING_REFERENCE`; no candidate has been accepted against the full 11-criterion reference standard.
+- Missing captures must not be replaced by synthetic fixtures or inferred evidence.
+
+## 2. Methodology decisions
+
+- SA-1 through SA-7 are PROPOSED, not frozen.
+- D-13-01 through D-13-04 remain pending Architect decision:
+  1. Minimum matched transect count.
+  2. Satellite matching window.
+  3. Agreement statistic and threshold.
+  4. Datum compatibility under ADR-12-02.
+- No methodology freeze is valid until explicit Architect approval is recorded in the canonical ADR register.
+- The existing 11-criterion reference standard and all-11 rule remain unchanged.
+
+## 3. Other reported evidence and access blockers
+
+- USGS D1: A1/A2/B1/B2 missing.
+- NOAA: C1/C2 missing.
+- Nourishment: D1-D3 missing.
+- USGS M2M: M1 remains among 12 items marked TO-VERIFY.
+- NASA CMR: live query/verification not executed.
+- Earthdata and USGS M2M credentials: NOT_CONFIGURED; no secret values were accessed.
+- Acquisition authorization: NOT_AUTHORIZED.
+
+## 4. Required next actions
+
+1. Preserve current Git state; inspect branch, working tree, and stash before any recovery action.
+2. Identify the authoritative source/package and exact required formats for R1/R2.
+3. Obtain the owner-provided R1/R2 captures and complete register entries through an explicitly authorized acquisition/submission process.
+4. Once captures exist, run the structural intake verifier; report structural intake separately from scientific acceptance.
+5. Obtain Architect decisions for D-13-01 through D-13-04 and record approval in the canonical ADR register.
+6. Continue collecting the remaining evidence listed above.
+7. Re-run independent review and release-readiness checks only after the dependencies are satisfied.
+
+## 5. Safety and execution boundaries
+
+- Do not fabricate, infer, or silently substitute evidence.
+- Do not perform live provider/CMR requests, imagery downloads, credential configuration, datum conversion, or P2-09 acquisition without the required explicit authorization.
+- Do not apply, pop, or drop `stash@{0}`; do not reset, clean, switch branches, force-push, or modify `main` as part of this status update.
+- No dataset acceptance, methodology freeze, release approval, or merge is implied by this record.
+
+## 6. Source and confidence note
+
+This status records the Project 04 Phase 13 and Phase 17B reports supplied in the project conversation, plus the owner's confirmation on 2026-12-17 that R1/R2 are not available locally. Repository-side evidence has not been independently re-read by this status document. Re-verify local paths, branch state, and evidence registers before execution.
