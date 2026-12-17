@@ -1,9 +1,9 @@
 """Database-backed read and explicitly authorized ingestion endpoints."""
 import hmac
 import os
+from collections.abc import Iterator
 from functools import lru_cache
 from typing import Any
-from collections.abc import Iterator
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy import desc, select
