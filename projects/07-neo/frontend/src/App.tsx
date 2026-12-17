@@ -9,7 +9,7 @@ import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip,
   XAxis, YAxis,
 } from "recharts";
-import { neoApi, type CADApproach, type Health, type SBDBObject } from "./api";
+import { neoApi, type CADApproach, type DataSource, type Health, type SBDBObject } from "./api";
 
 const approachTrend = [
   { month: "Jan", count: 18 }, { month: "Feb", count: 24 },
@@ -39,6 +39,8 @@ function App() {
   const [query, setQuery] = useState("");
   const [approaches, setApproaches] = useState<CADApproach[]>([]);
   const [approachState, setApproachState] = useState<"loading" | "live" | "error">("loading");
+  const [sourceRecords, setSourceRecords] = useState<DataSource[]>([]);
+  const [sourceState, setSourceState] = useState<"loading" | "live" | "error">("loading");
   const [objectQuery, setObjectQuery] = useState("433");
   const [objectRecord, setObjectRecord] = useState<SBDBObject | null>(null);
   const [objectState, setObjectState] = useState<"idle" | "loading" | "live" | "error">("idle");
@@ -55,6 +57,10 @@ function App() {
       setApproaches(result.close_approaches ?? []);
       setApproachState("live");
     }).catch(() => setApproachState("error"));
+    neoApi.sources().then((result) => {
+      setSourceRecords(result);
+      setSourceState("live");
+    }).catch(() => setSourceState("error"));
   }, []);
 
   const filtered = objects.filter((item) => item.name.toLowerCase().includes(query.toLowerCase()));
@@ -97,6 +103,8 @@ function App() {
             <ExplorerPage query={objectQuery} setQuery={setObjectQuery} record={objectRecord} state={objectState} error={objectError} onLookup={lookupObject} />
           ) : active === "Orbit Visualizer" ? (
             <OrbitVisualizer record={objectRecord} onExplore={() => setActive("Asteroid Explorer")} />
+          ) : active === "Data Sources" ? (
+            <DataSourcesPage sources={sourceRecords} state={sourceState} />
           ) : (
           <>
           <section className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> NEAR-EARTH OBJECT INTELLIGENCE</div><h1>Mission overview<span>.</span></h1><p>Your orbital research, organized in one place.</p></div><div className="heading-actions"><button className="secondary-button" onClick={() => window.location.reload()}><RefreshCw size={15} /> Refresh data</button><button className="primary-button" onClick={() => setActive("Asteroid Explorer")}><Command size={15} /> Explore objects</button></div></section>
@@ -117,6 +125,16 @@ function App() {
       </main>
     </div>
   );
+}
+
+function DataSourcesPage({ sources, state }: { sources: DataSource[]; state: "loading" | "live" | "error" }) {
+  return <div className="research-page">
+    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> SCIENTIFIC PROVENANCE</div><h1>Data sources<span>.</span></h1><p>Upstream references configured by the NEO Analytics backend.</p></div></div>
+    {state === "loading" && <div className="panel empty-state">Loading configured source metadata…</div>}
+    {state === "error" && <div className="panel empty-state error-state">Could not load source metadata from the backend.</div>}
+    {state === "live" && <div className="source-catalog">{sources.map((source) => <article className="panel source-card" key={source.id}><div className="source-card-head"><div className="source-icon"><Database size={18} /></div><span className="tag-neutral">{source.id}</span></div><h3>{source.name}</h3><p>{source.purpose}</p><a href={source.url} target="_blank" rel="noreferrer">Official API documentation <ArrowUpRight size={14} /></a></article>)}</div>}
+    <div className="panel provenance-policy"><span className="panel-kicker">SCIENTIFIC DATA POLICY</span><h3>Provenance before interpretation</h3><p>Configured source metadata does not mean the upstream API is currently reachable. Each observation must retain its source, retrieval time, API version, request parameters and published uncertainty. Missing values remain missing; the platform does not invent measurements or calculate impact-risk scores.</p><div className="source-health-note"><ShieldCheck size={15} /> Local backend health and upstream provider availability are separate checks.</div></div>
+  </div>;
 }
 
 function ExplorerPage({ query, setQuery, record, state, error, onLookup, apiVersion, requestedAt }: {
