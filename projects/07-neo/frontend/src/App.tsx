@@ -158,24 +158,115 @@ function App() {
 }
 
 
-function DatabaseExplorerPage({ objects, approaches, runs, state, error }: {
+function DatabaseExplorerPage({ objects: initialObjects, approaches: initialApproaches, runs, state, error }: {
   objects: StoredNEOObject[]; approaches: StoredApproach[]; runs: IngestionRun[];
   state: "idle" | "loading" | "live" | "error"; error: string;
 }) {
   const fmt = (value:number|null, digits=6) => value == null ? "Not supplied" : value.toLocaleString(undefined,{maximumFractionDigits:digits});
+  const [objectRows, setObjectRows] = useState(initialObjects);
+  const [approachRows, setApproachRows] = useState(initialApproaches);
+  const [objectSearch, setObjectSearch] = useState("");
+  const [orbitClass, setOrbitClass] = useState("");
+  const [neoOnly, setNeoOnly] = useState(false);
+  const [phaOnly, setPhaOnly] = useState(false);
+  const [objectSort, setObjectSort] = useState<"fetched_at"|"designation"|"name"|"spkid">("fetched_at");
+  const [objectOrder, setObjectOrder] = useState<"asc"|"desc">("desc");
+  const [objectPage, setObjectPage] = useState(0);
+  const [objectTotal, setObjectTotal] = useState(initialObjects.length);
+  const [objectLoading, setObjectLoading] = useState(false);
+  const [objectError, setObjectError] = useState("");
+  const [approachSearch, setApproachSearch] = useState("");
+  const [body, setBody] = useState("");
+  const [approachSort, setApproachSort] = useState<"date"|"distance"|"velocity">("date");
+  const [approachOrder, setApproachOrder] = useState<"asc"|"desc">("asc");
+  const [approachPage, setApproachPage] = useState(0);
+  const [approachTotal, setApproachTotal] = useState(initialApproaches.length);
+  const [approachLoading, setApproachLoading] = useState(false);
+  const [approachError, setApproachError] = useState("");
+  const pageSize = 25;
+
+  useEffect(() => {
+    if (state !== "live") return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setObjectLoading(true); setObjectError("");
+      neoApi.searchStoredObjects({
+        q: objectSearch || undefined, orbit_class: orbitClass || undefined,
+        is_neo: neoOnly ? true : undefined, is_pha: phaOnly ? true : undefined,
+        limit: pageSize, offset: objectPage * pageSize, sort_by: objectSort, order: objectOrder,
+      }).then((result) => {
+        if (cancelled) return;
+        setObjectRows(result.items); setObjectTotal(result.total);
+      }).catch((reason: unknown) => {
+        if (!cancelled) setObjectError(reason instanceof Error ? reason.message : "Object search failed.");
+      }).finally(() => { if (!cancelled) setObjectLoading(false); });
+    }, 220);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [state, objectSearch, orbitClass, neoOnly, phaOnly, objectSort, objectOrder, objectPage]);
+
+  useEffect(() => {
+    if (state !== "live") return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setApproachLoading(true); setApproachError("");
+      neoApi.searchStoredApproaches({
+        q: approachSearch || undefined, body: body || undefined,
+        limit: pageSize, offset: approachPage * pageSize, sort_by: approachSort, order: approachOrder,
+      }).then((result) => {
+        if (cancelled) return;
+        setApproachRows(result.items); setApproachTotal(result.total);
+      }).catch((reason: unknown) => {
+        if (!cancelled) setApproachError(reason instanceof Error ? reason.message : "Approach search failed.");
+      }).finally(() => { if (!cancelled) setApproachLoading(false); });
+    }, 220);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [state, approachSearch, body, approachSort, approachOrder, approachPage]);
+
+  const pager = (page:number,total:number,setPage:(page:number)=>void) => <div className="table-footer">
+    <span>{total === 0 ? "0 records" : `Showing ${page*pageSize+1}–${Math.min((page+1)*pageSize,total)} of ${total}`}</span>
+    <div className="table-actions">
+      <button className="secondary-button" disabled={page===0} onClick={()=>setPage(page-1)}>Previous</button>
+      <button className="secondary-button" disabled={(page+1)*pageSize>=total} onClick={()=>setPage(page+1)}>Next</button>
+    </div>
+  </div>;
+
   return <div className="research-page">
-    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> PERSISTED RESEARCH DATA</div><h1>Database explorer<span>.</span></h1><p>Live reads from the configured database. No demo records are substituted.</p></div><span className={state==="live"?"live-badge":"tag-neutral"}>{state.toUpperCase()}</span></div>
+    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> PERSISTED RESEARCH DATA</div><h1>Database explorer<span>.</span></h1><p>Search and browse persisted records. Source measurements and provenance remain unchanged.</p></div><span className={state==="live"?"live-badge":"tag-neutral"}>{state.toUpperCase()}</span></div>
     {state==="loading" && <section className="panel empty-state">Loading persisted records…</section>}
     {state==="error" && <section className="panel empty-state error-state"><strong>Database data unavailable</strong><p>{error}</p><p>Configure NEO_DATABASE_URL, apply the Alembic migration, and ingest records before opening this view.</p></section>}
     {state==="live" && <>
       <section className="metric-grid">
-        <Metric icon={<Telescope size={17}/>} label="Stored objects" value={String(objects.length)} change="Database" note="Persisted NEO records" tone="cyan"/>
-        <Metric icon={<Activity size={17}/>} label="Stored approaches" value={String(approaches.length)} change="Database" note="Persisted CAD records" tone="violet"/>
-        <Metric icon={<RefreshCw size={17}/>} label="Ingestion runs" value={String(runs.length)} change="History" note="Recorded ingestion activity" tone="blue"/>
+        <Metric icon={<Telescope size={17}/>} label="Matching objects" value={String(objectTotal)} change="Database" note="Current object filter" tone="cyan"/>
+        <Metric icon={<Activity size={17}/>} label="Matching approaches" value={String(approachTotal)} change="Database" note="Current approach filter" tone="violet"/>
+        <Metric icon={<RefreshCw size={17}/>} label="Ingestion runs" value={String(runs.length)} change="History" note="Recent recorded activity" tone="blue"/>
         <Metric icon={<Database size={17}/>} label="Successful runs" value={String(runs.filter(run=>run.status==="succeeded").length)} change="Recorded" note="Backend run status" tone="green"/>
       </section>
-      <section className="panel table-panel"><div className="panel-heading table-heading"><div><span className="panel-kicker">DATABASE / NEO OBJECTS</span><h3>Persisted object catalog</h3><p>Source version and fetch timestamp retained.</p></div></div><div className="table-scroll"><table><thead><tr><th>DESIGNATION</th><th>NAME</th><th>SPK-ID</th><th>ORBIT CLASS</th><th>NEO / PHA</th><th>FETCHED AT</th></tr></thead><tbody>{objects.map(item=><tr key={item.spkid}><td>{item.designation??"Not supplied"}</td><td>{item.name??"Not supplied"}</td><td>{item.spkid}</td><td>{item.orbit_class??"Not supplied"}</td><td>{item.is_neo==null?"—":item.is_neo?"NEO":"Not NEO"} / {item.is_pha==null?"—":item.is_pha?"PHA":"Not PHA"}</td><td>{new Date(item.fetched_at).toLocaleString()}</td></tr>)}</tbody></table>{objects.length===0&&<div className="empty-state">Database connected; no objects stored.</div>}</div><div className="table-footer"><span>{objects.length} persisted object records</span><span>Source metadata preserved</span></div></section>
-      <section className="panel table-panel"><div className="panel-heading table-heading"><div><span className="panel-kicker">DATABASE / CLOSE APPROACHES</span><h3>Persisted approach records</h3><p>Source measurements and uncertainty are not recalculated.</p></div></div><div className="table-scroll"><table><thead><tr><th>OBJECT</th><th>DATE</th><th>BODY</th><th>DISTANCE (AU)</th><th>VELOCITY (KM/S)</th><th>TIME UNCERTAINTY</th></tr></thead><tbody>{approaches.map((item,index)=><tr key={item.spkid+item.date+index}><td>{item.designation??item.spkid}</td><td>{item.date}</td><td>{item.body}</td><td>{fmt(item.distance_au,9)}</td><td>{fmt(item.relative_velocity_km_s,5)}</td><td>{item.time_uncertainty??"Not supplied"}</td></tr>)}</tbody></table>{approaches.length===0&&<div className="empty-state">No close-approach records stored.</div>}</div><div className="table-footer"><span>{approaches.length} persisted approach records</span><span>Source uncertainty retained</span></div></section>
+      <section className="panel table-panel">
+        <div className="panel-heading table-heading"><div><span className="panel-kicker">DATABASE / NEO OBJECTS</span><h3>Persisted object catalog</h3><p>Server-side search, filters and pagination · source metadata retained.</p></div></div>
+        <div className="table-actions">
+          <div className="search-field"><Search size={15}/><input value={objectSearch} onChange={e=>{setObjectSearch(e.target.value);setObjectPage(0);}} placeholder="Search designation, name or SPK-ID"/></div>
+          <select className="select-button" aria-label="Filter orbit class" value={orbitClass} onChange={e=>{setOrbitClass(e.target.value);setObjectPage(0);}}><option value="">All orbit classes</option><option value="AMO">AMO</option><option value="APO">APO</option><option value="ATE">ATE</option><option value="IEO">IEO</option><option value="TJN">TJN</option><option value="CEN">CEN</option><option value="HYP">HYP</option></select>
+          <label className="tag-neutral"><input type="checkbox" checked={neoOnly} onChange={e=>{setNeoOnly(e.target.checked);setObjectPage(0);}}/> NEO only</label>
+          <label className="tag-neutral"><input type="checkbox" checked={phaOnly} onChange={e=>{setPhaOnly(e.target.checked);setObjectPage(0);}}/> PHA only</label>
+          <select className="select-button" aria-label="Sort objects" value={objectSort} onChange={e=>setObjectSort(e.target.value as typeof objectSort)}><option value="fetched_at">Sort: fetched</option><option value="designation">Designation</option><option value="name">Name</option><option value="spkid">SPK-ID</option></select>
+          <button className="secondary-button" onClick={()=>setObjectOrder(v=>v==="asc"?"desc":"asc")}>{objectOrder==="asc"?"Ascending ↑":"Descending ↓"}</button>
+        </div>
+        {objectError && <div className="empty-state error-state">{objectError}</div>}
+        <div className="table-scroll"><table><thead><tr><th>DESIGNATION</th><th>NAME</th><th>SPK-ID</th><th>ORBIT CLASS</th><th>NEO / PHA</th><th>FETCHED AT</th></tr></thead><tbody>{objectRows.map(item=><tr key={item.spkid}><td>{item.designation??"Not supplied"}</td><td>{item.name??"Not supplied"}</td><td>{item.spkid}</td><td>{item.orbit_class??"Not supplied"}</td><td>{item.is_neo==null?"—":item.is_neo?"NEO":"Not NEO"} / {item.is_pha==null?"—":item.is_pha?"PHA":"Not PHA"}</td><td>{new Date(item.fetched_at).toLocaleString()}</td></tr>)}</tbody></table>{objectLoading&&<div className="empty-state">Loading object results…</div>}{!objectLoading&&objectRows.length===0&&<div className="empty-state">No objects match these filters.</div>}</div>
+        {pager(objectPage,objectTotal,setObjectPage)}
+      </section>
+      <section className="panel table-panel">
+        <div className="panel-heading table-heading"><div><span className="panel-kicker">DATABASE / CLOSE APPROACHES</span><h3>Persisted approach records</h3><p>Filter by object or close-approach body. Uncertainty is not recalculated.</p></div></div>
+        <div className="table-actions">
+          <div className="search-field"><Search size={15}/><input value={approachSearch} onChange={e=>{setApproachSearch(e.target.value);setApproachPage(0);}} placeholder="Search object or SPK-ID"/></div>
+          <select className="select-button" aria-label="Filter body" value={body} onChange={e=>{setBody(e.target.value);setApproachPage(0);}}><option value="">All bodies</option><option value="Earth">Earth</option><option value="Mars">Mars</option><option value="Venus">Venus</option></select>
+          <select className="select-button" aria-label="Sort approaches" value={approachSort} onChange={e=>setApproachSort(e.target.value as typeof approachSort)}><option value="date">Sort: date</option><option value="distance">Distance</option><option value="velocity">Velocity</option></select>
+          <button className="secondary-button" onClick={()=>setApproachOrder(v=>v==="asc"?"desc":"asc")}>{approachOrder==="asc"?"Ascending ↑":"Descending ↓"}</button>
+        </div>
+        {approachError && <div className="empty-state error-state">{approachError}</div>}
+        <div className="table-scroll"><table><thead><tr><th>OBJECT</th><th>DATE</th><th>BODY</th><th>DISTANCE (AU)</th><th>VELOCITY (KM/S)</th><th>TIME UNCERTAINTY</th></tr></thead><tbody>{approachRows.map((item,index)=><tr key={item.spkid+item.date+index}><td>{item.designation??item.spkid}</td><td>{item.date}</td><td>{item.body}</td><td>{fmt(item.distance_au,9)}</td><td>{fmt(item.relative_velocity_km_s,5)}</td><td>{item.time_uncertainty??"Not supplied"}</td></tr>)}</tbody></table>{approachLoading&&<div className="empty-state">Loading approach results…</div>}{!approachLoading&&approachRows.length===0&&<div className="empty-state">No approach records match these filters.</div>}</div>
+        {pager(approachPage,approachTotal,setApproachPage)}
+      </section>
       <section className="panel table-panel"><div className="panel-heading table-heading"><div><span className="panel-kicker">DATABASE / INGESTION HISTORY</span><h3>Recent ingestion runs</h3><p>Run status and record counts from persistence.</p></div></div><div className="table-scroll"><table><thead><tr><th>RUN</th><th>STATUS</th><th>STARTED</th><th>SEEN</th><th>WRITTEN</th><th>ERROR</th></tr></thead><tbody>{runs.map(run=><tr key={run.id}><td>#{run.id}</td><td>{run.status}</td><td>{new Date(run.started_at).toLocaleString()}</td><td>{run.records_seen}</td><td>{run.records_written}</td><td>{run.error_summary??"—"}</td></tr>)}</tbody></table>{runs.length===0&&<div className="empty-state">No ingestion runs recorded.</div>}</div><div className="table-footer"><span>{runs.length} recent runs</span><span>Audit history</span></div></section>
     </>}
   </div>;
