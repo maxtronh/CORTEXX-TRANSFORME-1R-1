@@ -100,7 +100,7 @@ function App() {
 
         <div className="content">
           {active === "Asteroid Explorer" ? (
-            <ExplorerPage query={objectQuery} setQuery={setObjectQuery} record={objectRecord} state={objectState} error={objectError} onLookup={lookupObject} />
+            <ExplorerPage query={objectQuery} setQuery={setObjectQuery} record={objectRecord} state={objectState} error={objectError} onLookup={lookupObject} apiVersion={objectApiVersion} requestedAt={objectRequestedAt} />
           ) : active === "Orbit Visualizer" ? (
             <OrbitVisualizer record={objectRecord} onExplore={() => setActive("Asteroid Explorer")} />
           ) : active === "Data Sources" ? (
