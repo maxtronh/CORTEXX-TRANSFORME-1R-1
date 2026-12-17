@@ -28,7 +28,7 @@ The CSV includes source name, endpoint URL, API version and page retrieval times
 Run the quality report before training:
 
 ```bash
-python -m neo_api.ml.validation_cli --input artifacts/jpl-neo/jpl-neo-training.csv
+neo-validate-jpl-dataset --input artifacts/jpl-neo/jpl-neo-training.csv --output artifacts/jpl-neo/quality-report.json
 python -m neo_api.ml.train_orbit_class --input artifacts/jpl-neo/jpl-neo-training.csv --output artifacts/orbit-class.joblib
 ```
 

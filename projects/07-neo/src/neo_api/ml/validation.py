@@ -41,6 +41,8 @@ def build_quality_report(frame: pd.DataFrame, source_bytes: bytes | None = None)
         report.update({"status": "failed", "dataset_sha256": hashlib.sha256(source_bytes).hexdigest() if source_bytes is not None else None})
         return report
 
+    if frame.empty:
+        issues.append({"severity": "error", "check": "empty_dataset", "message": "Dataset contains no rows"})
     ids = frame[IDENTIFIER_COLUMN].astype("string").str.strip()
     labels = frame[TARGET_COLUMN].astype("string").str.strip()
     missing_ids = int(ids.isna().sum() + (ids == "").sum())
@@ -62,7 +64,7 @@ def build_quality_report(frame: pd.DataFrame, source_bytes: bytes | None = None)
         missing_values[column] = int(converted.isna().sum())
         non_numeric[column] = int((frame[column].notna() & converted.isna()).sum())
         if non_numeric[column]:
-            issues.append({"severity": "warning", "check": "numeric_parse", "message": f"{column}: {non_numeric[column]} non-numeric values"})
+            issues.append({"severity": "error", "check": "numeric_parse", "message": f"{column}: {non_numeric[column]} non-numeric values"})
         finite = converted.dropna()
         if not np.isfinite(finite.to_numpy(dtype=float)).all():
             issues.append({"severity": "error", "check": "non_finite", "message": f"{column} contains infinite values"})
