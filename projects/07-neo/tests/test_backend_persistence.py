@@ -13,8 +13,8 @@ from sqlalchemy.pool import StaticPool
 
 from neo_api.backend.app import app
 from neo_api.backend.persistence import get_db
-from neo_api.db.base import Base
 from neo_api.db import models  # noqa: F401
+from neo_api.db.base import Base
 from neo_api.db.models import CloseApproach, DataSource, IngestionRun, NEOObject
 
 client = TestClient(app)
