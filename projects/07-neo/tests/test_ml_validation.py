@@ -24,6 +24,7 @@ def test_quality_report_accepts_valid_dataset_and_hashes_source():
 @pytest.mark.offline
 def test_quality_report_detects_duplicate_spkid_and_bad_physics():
     frame = valid_frame()
+    frame.loc[1, "spkid"] = frame.loc[0, "spkid"]
     frame.loc[1, "eccentricity"] = 0.2
     frame.loc[1, "semi_major_axis_au"] = -1
     report = build_quality_report(frame)
@@ -36,6 +37,7 @@ def test_quality_report_detects_duplicate_spkid_and_bad_physics():
 @pytest.mark.offline
 def test_quality_report_counts_missing_and_non_numeric_features():
     frame = valid_frame()
+    frame["eccentricity"] = frame["eccentricity"].astype("object")
     frame.loc[0, "eccentricity"] = "not-a-number"
     frame.loc[1, "moid_au"] = None
     report = build_quality_report(frame)
