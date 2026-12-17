@@ -81,3 +81,16 @@ duration. CAD `t_sigma_f` is a formatted duration string; these source fields re
 separate so numeric and formatted uncertainties are not conflated.
 See the [JPL SBDB API documentation](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) for
 field definitions and units.
+
+## Backend and persistence foundation
+
+The optional FastAPI service and SQLAlchemy persistence schema are available on the
+feature branch. Install and start the API with:
+
+    pip install -e '.[backend,dev]'
+    uvicorn neo_api.backend.app:app --reload
+
+See [Backend API](docs/BACKEND_API.md) for endpoint contracts and
+[Database Schema](docs/DATABASE_SCHEMA.md) for the normalized persistence model.
+The API is currently stateless; migrations, ingestion workers, and database-backed
+read/write endpoints are not yet implemented.
