@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import {
   Activity, ArrowDownRight, ArrowUpRight, Atom, Bell, ChevronDown,
   CircleHelp, Command, Database, Gauge, Globe2, Orbit, Radio,
@@ -76,12 +77,12 @@ function App() {
   );
 }
 
-function Metric({ icon, label, value, change, note, tone }: { icon: React.ReactNode; label: string; value: string; change: string; note: string; tone: string }) {
+function Metric({ icon, label, value, change, note, tone }: { icon: ReactNode; label: string; value: string; change: string; note: string; tone: string }) {
   const positive = change.startsWith("+");
   return <div className="metric-card"><div className={`metric-icon ${tone}`}>{icon}</div><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-bottom"><span className={positive ? "metric-change positive" : "metric-change neutral"}>{positive ? <ArrowUpRight size={13} /> : null}{change}</span><small>{note}</small></div></div>;
 }
 
-function SourceRow({ icon, name, detail, state }: { icon: React.ReactNode; name: string; detail: string; state: "checking" | "online" | "offline" }) {
+function SourceRow({ icon, name, detail, state }: { icon: ReactNode; name: string; detail: string; state: "checking" | "online" | "offline" }) {
   return <div className="source-row"><div className="source-icon">{icon}</div><div className="source-info"><strong>{name}</strong><small>{detail}</small></div><span className={`source-state ${state}`}><i />{state === "online" ? "API ready" : state === "offline" ? "Unavailable" : "Checking"}</span></div>;
 }
 
