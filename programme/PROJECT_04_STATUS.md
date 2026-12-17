@@ -68,3 +68,21 @@ This status records the Project 04 Phase 13 and Phase 17B reports supplied in th
 - The candidate source has not yet been downloaded or ingested into the project evidence root. The automated download attempt did not complete.
 - Before classifying package files as R1/R2, reconcile their exact file-level mapping and required register fields against the canonical Project 04 intake specification. Source identification is not evidence acceptance.
 - No live CMR query, unrelated provider acquisition, datum conversion, methodology freeze, dataset acceptance, or release authorization is implied.
+
+
+## 8. R1/R2 source-file mapping verified against USGS metadata
+
+The USGS north-coast shoreline metadata identifies the following package contents:
+
+- **R1 candidate (feature-table / geometry evidence):** `NCnorth_shoreline_2017` polyline shapefile. The shapefile is a multi-file dataset; retain the common-prefix components together: `.shp`, `.shx`, `.dbf`, `.prj`, `.cpg`, `.sbn`, and `.sbx`. Do not submit only the DBF as a complete shapefile.
+- **R2 candidate (browse evidence):** `NCnorth_shoreline_2017_browse.PNG`.
+- **Supporting provenance:** accompanying FGDC CSDGM XML metadata. Preserve it with the package; do not substitute it for R1 or R2.
+
+USGS metadata states that the feature is a 2017 lidar-derived mean-high-water (MHW) shoreline polyline for the North Carolina coast from the Virginia border to Cape Hatteras, in WGS 84 UTM Zone 18N, with an attribute table including survey date, uncertainty, source, derivation method, year, and shoreline type. This describes the source product only; Project 04's own datum/compatibility and scientific acceptance criteria remain to be assessed.
+
+Official metadata / FAQ: https://cmgds.marine.usgs.gov/catalog/whcmsc/SB_data_release/DR_P9HYNUNV/NCnorth_shoreline_2017.faq.html  
+Official USGS Science Data Catalog: https://data.usgs.gov/datacatalog/data/USGS%3A64dfa9fdd34e5f6cd553bc64  
+ScienceBase item / package endpoint: https://www.sciencebase.gov/catalog/item/64dfa9fdd34e5f6cd553bc64 and https://www.sciencebase.gov/catalog/file/get/64dfa9fdd34e5f6cd553bc64  
+DOI: https://doi.org/10.5066/P9HYNUNV
+
+**Acquisition status:** the package has not been downloaded into the project workspace. The available transfer attempt did not complete. The owner approval authorizes proceeding with acquisition preparation, but the nine-field project register must be copied exactly from the canonical Phase 17B intake template before registering or placing files. That template was not available in the currently accessible repository search results; no register line has been fabricated. Structural intake and scientific acceptance remain pending.
