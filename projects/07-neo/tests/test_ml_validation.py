@@ -1,0 +1,43 @@
+"""Offline tests for scientific dataset quality reporting."""
+import pandas as pd
+import pytest
+
+pytest.importorskip("numpy")
+
+from neo_api.ml.features import FEATURE_COLUMNS
+from neo_api.ml.validation import build_quality_report
+
+
+def valid_frame():
+    row = {column: 1.0 for column in FEATURE_COLUMNS}
+    row.update({"spkid": "2000433", "orbit_class": "Amor"})
+    return pd.DataFrame([row, {**row, "spkid": "2000434"}])
+
+
+@pytest.mark.offline
+def test_quality_report_accepts_valid_dataset_and_hashes_source():
+    report = build_quality_report(valid_frame(), b"fixture")
+    assert report["status"] == "passed_with_warnings"
+    assert report["duplicate_spkid_rows"] == 0
+    assert report["dataset_sha256"]
+
+
+@pytest.mark.offline
+def test_quality_report_detects_duplicate_spkid_and_bad_physics():
+    frame = valid_frame()
+    frame.loc[1, "semi_major_axis_au"] = -1
+    report = build_quality_report(frame)
+    checks = {issue["check"] for issue in report["issues"]}
+    assert report["status"] == "failed"
+    assert report["duplicate_spkid_rows"] == 1
+    assert "nonpositive_value" in checks
+
+
+@pytest.mark.offline
+def test_quality_report_counts_missing_and_non_numeric_features():
+    frame = valid_frame()
+    frame.loc[0, "eccentricity"] = "not-a-number"
+    frame.loc[1, "moid_au"] = None
+    report = build_quality_report(frame)
+    assert report["non_numeric_feature_values"]["eccentricity"] == 1
+    assert report["missing_feature_values"]["moid_au"] == 1
