@@ -9,9 +9,9 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
+import sklearn
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
-import sklearn
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
@@ -86,7 +86,7 @@ def main() -> None:
     parser.add_argument("--input", type=Path, required=True, help="Curated CSV export")
     parser.add_argument("--output", type=Path, default=Path("artifacts/orbit-class.joblib"))
     args = parser.parse_args()
-    print(json.dumps(train(args.input, args.output), indent=2))
+    print(json.dumps(train(args.input, args.output), indent=2))  # noqa: T201
 
 
 if __name__ == "__main__":
