@@ -26,6 +26,8 @@ def train(input_path: Path, output_path: Path) -> dict[str, object]:
     quality_report = build_quality_report(source_frame, raw_bytes)
     if quality_report["status"] == "failed":
         raise ValueError("Dataset failed scientific quality validation; inspect the quality report")
+    if quality_report["provenance_columns_missing"] or any(quality_report.get("provenance_missing_values", {}).values()):
+        raise ValueError("Training requires complete source_name, source_url, source_version, and fetched_at provenance")
     X, y = prepare_training_frame(source_frame)
     counts = y.value_counts()
     if len(counts) < 2 or int(counts.min()) < 2 or len(y) < 10:

@@ -39,6 +39,7 @@ dev = [
 
 [project.scripts]
 neo-api = "neo_api.cli.main:main"
+neo-fetch-jpl-neo = "neo_api.ml.jpl_dataset:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

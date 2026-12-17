@@ -85,8 +85,16 @@ def build_quality_report(frame: pd.DataFrame, source_bytes: bytes | None = None)
 
     if not any(issue["check"] == "provenance_missing" for issue in issues) and report["provenance_columns_missing"]:
         issues.append({"severity": "warning", "check": "provenance_missing", "message": "Source name, URL, version and fetched timestamp should accompany a scientific training export"})
+    provenance_missing_values = {
+        column: int(frame[column].isna().sum() + (frame[column].astype("string").str.strip() == "").sum())
+        for column in PROVENANCE_COLUMNS if column in frame.columns
+    }
+    for column, count in provenance_missing_values.items():
+        if count:
+            issues.append({"severity": "warning", "check": "provenance_value_missing", "message": f"{column}: {count} rows have missing provenance"})
     errors = sum(issue["severity"] == "error" for issue in issues)
     report.update({
+        "provenance_missing_values": provenance_missing_values,
         "status": "failed" if errors else "passed_with_warnings" if issues else "passed",
         "rows_with_missing_identifiers": missing_ids,
         "rows_with_missing_labels": missing_labels,
