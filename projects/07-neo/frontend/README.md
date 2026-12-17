@@ -21,6 +21,9 @@ npm run build
 
 - **Asteroid Explorer** queries `GET /api/v1/objects/{designation}` and displays the SBDB identity, physical parameters, orbital elements, and source response metadata.
 - **Orbit Visualizer** draws a schematic 2D ellipse from the most recently loaded SBDB semi-major axis, eccentricity, longitude of ascending node, and argument of perihelion. The Earth reference ring and object ellipse are illustrative geometry, not a scaled ephemeris or 3D orbit reconstruction.
+- **Approach Timeline** presents the current live CAD response in chronological order.
+- **Data Sources** displays the backend's configured JPL source references and documentation links.
+- **Analytics Studio** reports the experimental orbit-class model's actual lifecycle status and validation gates; it does not imply a trained production model.
 - Missing source fields are shown as unavailable; the interface does not fabricate measurements.
 
 The frontend does not calculate orbital propagation, collision probabilities, or risk scores. Scientific values must come from source-attributed API responses.
