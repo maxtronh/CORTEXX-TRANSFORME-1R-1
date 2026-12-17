@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>Air Quality Intelligence | CORTEXX 06</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-mark">C</span><span><strong>CORTEXX</strong><small>EARTH INTELLIGENCE / 06</small></span></a>
+  <div class="topbar-right"><i class="live-dot"></i><span id="service-status">CONNECTING TO SERVICE</span><span class="version">AIR QUALITY</span></div>
+</header>
+<main class="shell">
+  <section class="intro">
+    <div><p class="eyebrow">ATMOSPHERIC OBSERVATION SYSTEM</p><h1>Air Quality <span>Intelligence</span></h1>
+      <p class="lede">Satellite atmospheric indicators and independent ground-monitor observations. Every value retains its source and observation time.</p></div>
+    <div class="source-stamp"><span>DATA POLICY</span><strong>LIVE SOURCES ONLY</strong><small>No synthetic readings · No inferred AQI</small></div>
+  </section>
+  <section class="workspace">
+    <aside class="control-panel">
+      <div class="panel-heading"><span>01 / STUDY AREA</span><span class="muted">QUERY</span></div>
+      <label for="latitude">Latitude</label><input id="latitude" type="number" min="-90" max="90" step="any" placeholder="e.g. 21.1458">
+      <label for="longitude">Longitude</label><input id="longitude" type="number" min="-180" max="180" step="any" placeholder="e.g. 79.0882">
+      <label for="radius">Monitor search radius</label><select id="radius"><option value="5000">5 km</option><option value="10000" selected>10 km</option><option value="25000">25 km</option></select>
+      <div class="date-grid"><div><label for="start-date">From</label><input id="start-date" type="date"></div><div><label for="end-date">To</label><input id="end-date" type="date"></div></div>
+      <button id="load-ground" class="primary">Find ground monitors <span>↗</span></button>
+      <p class="field-note">Coordinates are user-supplied. No location is assumed or silently selected.</p>
+      <div class="panel-rule"></div>
+      <div class="panel-heading"><span>02 / SATELLITE CATALOGUE</span><span class="muted">NASA CMR</span></div>
+      <label for="product">Science product</label><select id="product"><option value="OMNO2">Aura / OMI — Tropospheric NO2 column</option><option value="MCD19A2">MODIS MAIAC — Aerosol optical depth</option></select>
+      <button id="load-satellite" class="secondary">Search granules <span>↗</span></button>
+      <p class="field-note">Catalogue metadata only. Science files require separate retrieval and QA processing.</p>
+      <div id="query-message" class="message" role="status" aria-live="polite">Enter coordinates to begin. No data has been loaded.</div>
+    </aside>
+    <section class="results">
+      <div class="section-head"><div><p class="eyebrow">GEOSPATIAL VIEW</p><h2>Observation map</h2></div><span id="map-count" class="count">0 LOCATIONS</span></div>
+      <div id="map" aria-label="Map showing returned ground monitoring locations"></div>
+      <div class="map-legend"><span><i class="legend-dot station"></i>Ground monitor</span><span><i class="legend-dot selected"></i>Study coordinate</span><span class="muted">Markers appear only after a live response.</span></div>
+      <div class="data-grid">
+        <article class="data-card"><div class="card-head"><span>GROUND NETWORK</span><span class="tag">OPENAQ V3</span></div><div id="station-count" class="metric">—</div><p>Stations returned by the live location query</p><div id="station-state" class="empty-state">Waiting for a coordinate query.</div></article>
+        <article class="data-card"><div class="card-head"><span>SATELLITE ARCHIVE</span><span class="tag">NASA CMR</span></div><div id="granule-count" class="metric">—</div><p>Granule records matching product, area and period</p><div id="granule-state" class="empty-state">Waiting for a catalogue search.</div></article>
+      </div>
+      <section class="table-panel"><div class="section-head compact"><div><p class="eyebrow">GROUND OBSERVATIONS</p><h2>Latest station readings</h2></div><span id="reading-count" class="count">NO READINGS</span></div>
+        <div class="table-wrap"><table><thead><tr><th>PARAMETER</th><th>VALUE</th><th>UNIT</th><th>OBSERVED (UTC)</th><th>SOURCE</th></tr></thead><tbody id="readings-body"><tr><td colspan="5" class="table-empty">Select a monitor to retrieve its latest reported readings.</td></tr></tbody></table></div>
+      </section>
+      <section class="table-panel"><div class="section-head compact"><div><p class="eyebrow">SATELLITE OBSERVATIONS</p><h2>NASA granule catalogue</h2></div><span id="granule-label" class="count">NOT QUERIED</span></div>
+        <div id="granules-list" class="granules-list"><p class="table-empty">Search the catalogue to list matching granule metadata.</p></div>
+      </section>
+    </section>
+  </section>
+  <footer><span>CORTEXX / PROJECT 06</span><span>Research interface · Not an official air-quality warning service</span><span id="updated-at">NO QUERY RUN</span></footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="/static/app.js"></script>
+</body></html>
