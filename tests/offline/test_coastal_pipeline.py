@@ -1125,3 +1125,83 @@ def test_file_read_error_message_uses_basename_only(tmp_path):
     assert "nope-missing.csv" in message
     assert str(missing) not in message
     assert str(tmp_path) not in message
+
+
+def test_payload_size_limit_blocks_oversized_file(tmp_path, monkeypatch):
+    # F4: bounded read - a file larger than the cap is rejected without
+    # being fully loaded; small files are unaffected (covered by all
+    # existing fixture tests).
+    import connector as coastal_connector
+
+    monkeypatch.setattr(coastal_connector, "MAX_PAYLOAD_BYTES", 64)
+    big = tmp_path / "big.csv"
+    header = "transect_id,observed_at,latitude,longitude,sensor,product,product_version,cross_shore_distance_m\n"
+    big.write_text(header + "T1,2020-01-01T00:00:00Z,35.0,-75.0,L8,P,V,1.0\n" * 5, encoding="utf-8")
+    with pytest.raises(DataParseError) as excinfo:
+        ShorelineCSVConnector().fetch_from_file(big, synthetic=True)
+    assert "payload size limit" in str(excinfo.value)
+
+
+def test_row_limit_blocks_excess_rows(tmp_path, monkeypatch):
+    import connector as coastal_connector
+
+    monkeypatch.setattr(coastal_connector, "MAX_ROWS", 2)
+    path = tmp_path / "rows.csv"
+    header = "transect_id,observed_at,latitude,longitude,sensor,product,product_version,cross_shore_distance_m\n"
+    rows = "".join(f"T{i},2020-01-01T00:00:00Z,35.0,-75.0,L8,P,V,1.0\n" for i in range(3))
+    path.write_text(header + rows, encoding="utf-8")
+    with pytest.raises(DataParseError) as excinfo:
+        ShorelineCSVConnector().fetch_from_file(path, synthetic=True)
+    assert "row limit" in str(excinfo.value)
+
+
+def test_field_size_limit_is_explicit_and_restored(tmp_path, monkeypatch):
+    import connector as coastal_connector
+
+    monkeypatch.setattr(coastal_connector, "CSV_FIELD_LIMIT", 32)
+    before = csv.field_size_limit()
+    path = tmp_path / "field.csv"
+    header = "transect_id,observed_at,latitude,longitude,sensor,product,product_version,cross_shore_distance_m\n"
+    path.write_text(header + "T1,2020-01-01T00:00:00Z,35.0,-75.0,L8," + "P" * 64 + ",V,1.0\n", encoding="utf-8")
+    with pytest.raises(DataParseError):
+        ShorelineCSVConnector().fetch_from_file(path, synthetic=True)
+    assert csv.field_size_limit() == before  # global state restored
+
+
+def test_payload_cap_boundary_exact_allowed_and_one_over_rejected(tmp_path, monkeypatch):
+    # F4 boundary: exactly the cap is accepted, cap+1 rejected (no off-by-one).
+    import connector as coastal_connector
+
+    header = "transect_id,observed_at,latitude,longitude,sensor,product,product_version,cross_shore_distance_m\n"
+    row = "T1,2020-01-01T00:00:00Z,35.0,-75.0,L8,P,V,1.0\n"
+    path = tmp_path / "boundary.csv"
+    path.write_text(header + row, encoding="utf-8")
+    exact = path.stat().st_size
+    monkeypatch.setattr(coastal_connector, "MAX_PAYLOAD_BYTES", exact)
+    result = ShorelineCSVConnector().fetch_from_file(path, synthetic=True)
+    assert result["synthetic"] is True
+    monkeypatch.setattr(coastal_connector, "MAX_PAYLOAD_BYTES", exact - 1)
+    with pytest.raises(DataParseError):
+        ShorelineCSVConnector().fetch_from_file(path, synthetic=True)
+
+
+def test_row_cap_boundary_exact_allowed(tmp_path, monkeypatch):
+    # F4 boundary: exactly MAX_ROWS rows accepted; MAX_ROWS+1 rejected elsewhere.
+    import connector as coastal_connector
+
+    monkeypatch.setattr(coastal_connector, "MAX_ROWS", 2)
+    path = tmp_path / "rows_exact.csv"
+    header = "transect_id,observed_at,latitude,longitude,sensor,product,product_version,cross_shore_distance_m\n"
+    rows = "".join(f"T{i},2020-01-01T00:00:00Z,35.0,-75.0,L8,P,V,1.0\n" for i in range(2))
+    path.write_text(header + rows, encoding="utf-8")
+    result = ShorelineCSVConnector().fetch_from_file(path, synthetic=True)
+    assert len(result["records"]) == 2
+
+
+def test_field_size_limit_restored_on_success(tmp_path):
+    before = csv.field_size_limit()
+    ShorelineCSVConnector().fetch_from_file(
+        Path(__file__).resolve().parents[2] / "tests" / "offline" / "fixtures" / "coastal" / "synthetic_shoreline.csv",
+        synthetic=True,
+    )
+    assert csv.field_size_limit() == before
