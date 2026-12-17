@@ -9,11 +9,11 @@ This index provides links to all 20 project documentation packages. Each project
 | Project ID | Project Name | Owner | Wave | Status | Documentation |
 |------------|-------------|-------|------|--------|---------------|
 | 01 | Wildfire Intelligence | Yugwardhan | 1 | In progress | `projects/01-wildfire/` |
-| 02 | Agricultural Intelligence | Sumit | 1 | In progress | `projects/02-agriculture/` |
-| 03 | Flood Intelligence | Yugwardhan | 2 | Planned | `projects/03-flood/` |
-| 04 | Coastal Intelligence | Sumit | 2 | Planned | `projects/04-coastal/` |
+| 02 | Agricultural Intelligence | Manthan | 1 | In progress | `projects/02-agriculture/` |
+| 03 | Flood Intelligence | Manthan | 2 | Planned | `projects/03-flood/` |
+| 04 | Coastal Intelligence | Manthan | 2 | Planned | `projects/04-coastal/` |
 | 05 | Urban Heat Intelligence | Yugwardhan | 3 | Planned | `projects/05-urban-heat/` |
-| 06 | Air Quality Intelligence | Manoj | 1 | In progress | `projects/06-air-quality/` |
+| 06 | Air Quality Intelligence | Manthan | 1 | In progress | `projects/06-air-quality/` |
 | 07 | NEO Analytics | Manthan | 1 | In progress | `projects/07-neo/` |
 | 08 | Water Resource Intelligence | Sumit | 3 | Planned | `projects/08-water/` |
 | 09 | Landslide Intelligence | Yugwardhan | 4 | Planned | `projects/09-landslide/` |
@@ -47,7 +47,7 @@ This index provides links to all 20 project documentation packages. Each project
 | ID | Name | Owner | Scientific Problem | Main Datasets | Main AI Features | Algorithms | Tech Stack | Status | Next Milestone |
 |----|------|-------|--------------------|---------------|------------------|------------|------------|--------|----------------|
 | 01 | Wildfire Intelligence | Yugwardhan | Active-fire observation mapping | NASA FIRMS MODIS/VIIRS | Fire observation mapping, burned-area analysis | Statistical analysis, spatial analysis | Python, rasterio, geopandas | In progress | Dataset audit complete |
-| 02 | Agricultural Intelligence | Sumit | Vegetation and soil-moisture monitoring | NASA POWER, SMAP, MODIS | Vegetation indices, soil moisture analysis | Statistical analysis, time series | Python, xarray, rasterio | In progress | CONDITIONAL: identify ground reference |
+| 02 | Agricultural Intelligence | Manthan | Vegetation and soil-moisture monitoring | NASA POWER, SMAP, MODIS | Vegetation indices, soil moisture analysis | Statistical analysis, time series | Python, xarray, rasterio | In progress | CONDITIONAL: identify ground reference |
 | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... |
 
 *Full comparison matrix available in `docs/MASTER_PROJECT_MATRIX.md`
