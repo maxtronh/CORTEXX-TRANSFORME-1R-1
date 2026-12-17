@@ -1,3 +1,5 @@
+export type DataSource = { id: string; name: string; url: string; purpose: string };
+
 export type Health = {
   status: string;
   service: string;
