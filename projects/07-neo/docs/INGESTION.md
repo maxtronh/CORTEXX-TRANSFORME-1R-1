@@ -21,3 +21,36 @@ For PostgreSQL, install a compatible DBAPI driver and configure a PostgreSQL SQL
 - No impact probability or risk score is calculated.
 
 The first migration establishes the existing SQLAlchemy metadata as the initial schema baseline. Future schema changes should use explicit Alembic revisions.
+
+
+## API integration
+
+The FastAPI application exposes database-backed read endpoints:
+
+- `GET /api/v1/database/objects` — stored object catalogue with SPK-ID and fetch provenance.
+- `GET /api/v1/database/approaches` — stored close approaches; optional `designation` filter.
+- `GET /api/v1/database/ingestion-runs` — ingestion history and record counts.
+- `POST /api/v1/ingestion/sbdb/{designation}` — explicitly fetch and persist one SBDB object.
+- `POST /api/v1/ingestion/approaches` — explicitly fetch and persist a bounded CAD result set.
+
+Read endpoints require `NEO_DATABASE_URL`. Ingestion endpoints are disabled unless
+`NEO_INGEST_TOKEN` is configured, and require that token in the
+`x-ingest-token` request header. Keep the token private; never place it in frontend
+code, query strings, logs, or committed files. These endpoints are an operational
+foundation, not a substitute for deployment-grade identity, rate limiting, or audit
+controls. Keep them off an untrusted public network until those controls are added.
+
+Example:
+
+```bash
+export NEO_DATABASE_URL="sqlite:///./neo-analytics.db"
+export NEO_INGEST_TOKEN="<store-this-outside-the-repository>"
+curl -X POST -H "x-ingest-token: $NEO_INGEST_TOKEN" \
+  http://127.0.0.1:8000/api/v1/ingestion/sbdb/433
+curl http://127.0.0.1:8000/api/v1/database/objects
+```
+
+The initial Alembic baseline intentionally refuses downgrade because its original
+schema creation uses SQLAlchemy metadata-wide creation; dropping all metadata tables
+could destroy unrelated or user data. Take backups and write reviewed forward
+migrations for schema evolution.
