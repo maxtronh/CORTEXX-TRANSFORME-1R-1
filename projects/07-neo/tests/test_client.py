@@ -43,6 +43,40 @@ class TestBaseClient:
                 client.get("sbdb.api")
             assert exc_info.value.retry_after == 10.0
 
+    def test_rate_limit_retries_after_server_delay(self):
+        client = BaseClient("https://ssd-api.jpl.nasa.gov/", max_retries=1)
+        rate_limited = MagicMock(spec=httpx.Response)
+        rate_limited.status_code = 429
+        rate_limited.headers = {"Retry-After": "2"}
+        rate_limited.text = "Too many requests"
+        success = MagicMock(spec=httpx.Response)
+        success.status_code = 200
+        success.json.return_value = {"ok": True}
+        success.text = '{"ok": true}'
+
+        with patch.object(client._client, "request", side_effect=[rate_limited, success]) as mock_req:
+            with patch("neo_api.client.base_client.time.sleep") as mock_sleep:
+                assert client.get("sbdb.api") == {"ok": True}
+
+        assert mock_req.call_count == 2
+        mock_sleep.assert_called_once_with(2.0)
+
+    def test_rate_limit_does_not_retry_beyond_wait_policy(self):
+        client = BaseClient("https://ssd-api.jpl.nasa.gov/", max_retries=2)
+        response = MagicMock(spec=httpx.Response)
+        response.status_code = 429
+        response.headers = {"Retry-After": "120"}
+        response.text = "Too many requests"
+
+        with patch.object(client._client, "request", return_value=response) as mock_req:
+            with patch("neo_api.client.base_client.time.sleep") as mock_sleep:
+                with pytest.raises(NEOAPIRateLimitError) as exc_info:
+                    client.get("sbdb.api")
+
+        assert exc_info.value.retry_after == 120.0
+        mock_req.assert_called_once()
+        mock_sleep.assert_not_called()
+
     def test_server_error_500(self):
         client = BaseClient("https://ssd-api.jpl.nasa.gov/", max_retries=0)
         mock_response = MagicMock(spec=httpx.Response)

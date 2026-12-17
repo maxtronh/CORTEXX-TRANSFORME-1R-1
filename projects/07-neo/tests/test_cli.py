@@ -3,6 +3,7 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
+from click.termui import unstyle
 from typer.testing import CliRunner
 
 from neo_api.cli.main import app
@@ -26,8 +27,9 @@ class TestCLI:
     def test_sbdb_help(self):
         result = runner.invoke(app, ["sbdb", "--help"])
         assert result.exit_code == 0
-        assert "--des" in result.stdout
-        assert "--name" in result.stdout
+        plain_output = unstyle(result.stdout)
+        assert "--des" in plain_output
+        assert "--name" in plain_output
 
     def test_sbdb_missing_args(self):
         result = runner.invoke(app, ["sbdb"])
@@ -86,6 +88,25 @@ class TestCLI:
         request = mock_inst.query.call_args.args[0]
         assert request.to_query_params()["limit"] == "3"
         assert request.to_query_params()["sort"] == "-dist"
+
+    def test_cad_query_forwards_pagination_offset(self, cad_sample_response):
+        parsed = CADResponse.model_validate(cad_sample_response)
+        with patch("neo_api.cli.main.CADClient") as MockClient:
+            mock_inst = MagicMock()
+            mock_inst.__enter__.return_value = mock_inst
+            mock_inst.query.return_value = parsed
+            MockClient.return_value = mock_inst
+
+            result = runner.invoke(app, ["cad", "--limit", "25", "--limit-from", "26"])
+
+        assert result.exit_code == 0
+        request = mock_inst.query.call_args.args[0]
+        assert request.to_query_params()["limit"] == "25"
+        assert request.to_query_params()["limit-from"] == "26"
+
+    def test_cad_query_rejects_zero_pagination_offset(self):
+        result = runner.invoke(app, ["cad", "--limit", "25", "--limit-from", "0"])
+        assert result.exit_code != 0
 
     def test_cad_query_rejects_invalid_sort(self):
         result = runner.invoke(app, ["cad", "--sort", "not-a-sort-key"])
