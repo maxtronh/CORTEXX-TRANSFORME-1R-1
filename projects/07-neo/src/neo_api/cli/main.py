@@ -111,7 +111,7 @@ def query_cad(
     pha: bool = typer.Option(False, "--pha", help="Limit to PHAs"),
     nea: bool = typer.Option(False, "--nea", help="Limit to NEAs"),
     limit: int = typer.Option(10, "--limit", "-l", min=1, help="Max records to display"),
-    limit_from: int | None = typer.Option(None, "--limit-from", min=0, help="Zero-based offset for pagination"),
+    limit_from: int | None = typer.Option(None, "--limit-from", min=1, help="One-based first result index for pagination"),
     json_output: bool = typer.Option(False, "--json", help="Output raw JSON"),
 ) -> None:
     """Query JPL Close Approach Data (CAD) API with filters."""
