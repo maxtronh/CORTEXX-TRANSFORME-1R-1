@@ -63,8 +63,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: npm
-          cache-dependency-path: projects/07-neo/frontend/package.json
 
       - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
