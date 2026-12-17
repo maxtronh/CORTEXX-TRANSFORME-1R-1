@@ -14,6 +14,7 @@ from neo_api.ingestion.service import ingest_cad_response, ingest_sbdb_response
 from neo_api.models.cad import CADResponse
 from neo_api.models.sbdb import SBDBResponse
 
+
 @pytest.fixture
 def db_session():
     engine = create_engine("sqlite://")

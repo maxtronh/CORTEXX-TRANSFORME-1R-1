@@ -8,7 +8,7 @@ from neo_api.ml.validation import build_quality_report
 
 
 def valid_frame():
-    row = {column: 1.0 for column in FEATURE_COLUMNS}
+    row = dict.fromkeys(FEATURE_COLUMNS, 1.0)
     row.update({"spkid": "2000433", "orbit_class": "Amor"})
     return pd.DataFrame([row, {**row, "spkid": "2000434"}])
 
