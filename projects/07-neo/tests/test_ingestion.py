@@ -1,14 +1,18 @@
 """Offline contract tests for idempotent JPL persistence."""
+
 import pytest
+
 pytest.importorskip("sqlalchemy")
+
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
-from neo_api.db.base import Base
+
 from neo_api.db import models  # noqa: F401
-from neo_api.db.models import NEOObject, CloseApproach, IngestionRun
-from neo_api.ingestion.service import ingest_sbdb_response, ingest_cad_response
-from neo_api.models.sbdb import SBDBResponse
+from neo_api.db.base import Base
+from neo_api.db.models import CloseApproach, IngestionRun, NEOObject
+from neo_api.ingestion.service import ingest_cad_response, ingest_sbdb_response
 from neo_api.models.cad import CADResponse
+from neo_api.models.sbdb import SBDBResponse
 
 @pytest.fixture
 def db_session():
