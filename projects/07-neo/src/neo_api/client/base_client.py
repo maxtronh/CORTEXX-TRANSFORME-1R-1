@@ -192,6 +192,8 @@ class BaseClient(Generic[T]):
             except NEOAPIRateLimitError as e:
                 if attempt >= self.max_retries:
                     raise
+                if e.retry_after is not None and e.retry_after > self.MAX_RETRY_AFTER:
+                    raise
                 last_exception = e
             except NEOAPIParseError:
                 raise
@@ -208,7 +210,7 @@ class BaseClient(Generic[T]):
 
             if attempt < self.max_retries:
                 if isinstance(last_exception, NEOAPIRateLimitError) and last_exception.retry_after is not None:
-                    wait_time = min(last_exception.retry_after, self.MAX_RETRY_AFTER)
+                    wait_time = last_exception.retry_after
                 else:
                     wait_time = self.backoff_factor ** attempt
                 time.sleep(wait_time)
