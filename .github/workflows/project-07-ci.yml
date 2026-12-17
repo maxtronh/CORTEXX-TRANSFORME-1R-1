@@ -7,6 +7,7 @@ on:
       - feat/project-07-platform-foundation
       - feat/project-07-phase-2-integration
       - feat/project-07-phase-3-e2e
+      - feat/project-07-phase-3-2-search
     paths:
       - "projects/07-neo/**"
       - ".github/workflows/project-07-ci.yml"
