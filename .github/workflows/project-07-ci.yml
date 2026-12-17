@@ -1,0 +1,73 @@
+name: Project 07 CI
+
+on:
+  push:
+    branches:
+      - main
+      - feat/project-07-platform-foundation
+    paths:
+      - "projects/07-neo/**"
+      - ".github/workflows/project-07-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-07-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python tests, lint, and migration
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/07-neo
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: projects/07-neo/pyproject.toml
+
+      - name: Install project and development dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[backend,ml,dev]"
+
+      - name: Run offline test suite
+        run: python -m pytest -m "not online"
+
+      - name: Run Ruff
+        run: ruff check src tests
+
+      - name: Verify fresh SQLite migration
+        env:
+          NEO_DATABASE_URL: sqlite:///./ci-migration.db
+        run: alembic upgrade head
+
+  frontend:
+    name: Frontend type-check and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/07-neo/frontend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: projects/07-neo/frontend/package.json
+
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type-check and build
+        run: npm run build
