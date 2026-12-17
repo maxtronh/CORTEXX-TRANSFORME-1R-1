@@ -1,11 +1,11 @@
 """Offline tests for ML dataset validation."""
-import pandas as pd
 import pytest
 
+pd = pytest.importorskip("pandas")
 from neo_api.ml.features import FEATURE_COLUMNS, prepare_training_frame
 
 
-def sample_frame() -> pd.DataFrame:
+def sample_frame():
     return pd.DataFrame([
         {"spkid": "2000433", "orbit_class": "Amor", **{c: 1.0 for c in FEATURE_COLUMNS}},
         {"spkid": "2000719", "orbit_class": "Apollo", **{c: None for c in FEATURE_COLUMNS}},
