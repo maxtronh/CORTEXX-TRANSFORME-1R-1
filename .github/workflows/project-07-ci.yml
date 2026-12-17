@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/project-07-platform-foundation
+      - feat/project-07-phase-2-integration
     paths:
       - "projects/07-neo/**"
       - ".github/workflows/project-07-ci.yml"
