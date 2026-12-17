@@ -60,7 +60,8 @@ def test_database_approaches_preserve_measurements_and_provenance(database_overr
     with Session(database_override) as session:
         obj = NEOObject(spkid="2000433", primary_designation="433", fetched_at=now,
             source_version="sbdb-v1", raw_payload={})
-        session.add(obj); session.flush()
+        session.add(obj)
+        session.flush()
         session.add(CloseApproach(object_id=obj.id, approach_date="2027-Jan-01 00:00",
             body="Earth", distance_au=0.1, distance_min_au=0.09, distance_max_au=0.11,
             relative_velocity_km_s=12.5, source_version="cad-v1", fetched_at=now, raw_payload={}))
@@ -79,7 +80,8 @@ def test_database_ingestion_history_is_readable(database_override):
     with Session(database_override) as session:
         source = DataSource(source_key="jpl-sbdb", name="JPL SBDB",
             documentation_url="https://ssd-api.jpl.nasa.gov/doc/sbdb.html")
-        session.add(source); session.flush()
+        session.add(source)
+        session.flush()
         session.add(IngestionRun(source_id=source.id, started_at=now, finished_at=now,
             status="succeeded", records_seen=1, records_written=1, request_params={"sstr": "433"}))
         session.commit()
@@ -108,7 +110,8 @@ def test_object_search_filters_and_paginates(database_override):
         ]):
             obj = NEOObject(spkid=spkid, primary_designation=designation, name=name,
                 is_neo=is_neo, is_pha=index == 1, fetched_at=now, source_version="fixture", raw_payload={})
-            session.add(obj); session.flush()
+            session.add(obj)
+        session.flush()
             session.add(OrbitalSolution(object_id=obj.id, orbit_class=orbit_class,
                 source_version="fixture", fetched_at=now, raw_payload={}))
         session.commit()
@@ -130,7 +133,8 @@ def test_approach_search_filters_sorts_and_paginates(database_override):
     with Session(database_override) as session:
         obj = NEOObject(spkid="2000433", primary_designation="433", name="Eros",
             fetched_at=now, source_version="fixture", raw_payload={})
-        session.add(obj); session.flush()
+        session.add(obj)
+        session.flush()
         for date, distance, body in [
             ("2027-Jan-01", 0.2, "Earth"), ("2027-Feb-01", 0.1, "Earth"),
             ("2027-Mar-01", 0.3, "Mars"),
