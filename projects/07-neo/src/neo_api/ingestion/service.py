@@ -26,6 +26,14 @@ def _start_run(session: Session, kind: str, params: dict[str, Any]) -> Ingestion
     session.flush()
     return run
 
+def _record_failure(session: Session, kind: str, params: dict[str, Any], error: Exception) -> None:
+    failed = _start_run(session, kind, params)
+    failed.status = "failed"
+    failed.error_summary = str(error)[:1000]
+    failed.finished_at = datetime.now(UTC)
+    session.commit()
+
+
 def _save_approach(session: Session, obj: NEOObject, raw: dict[str, Any], date: str | None,
                    body: str, version: str, fetched_at: datetime) -> None:
     if not date:
@@ -96,7 +104,8 @@ def ingest_sbdb_response(session: Session, response: SBDBResponse) -> IngestionR
         return run
     except Exception as exc:
         session.rollback()
-        raise exc
+        _record_failure(session, "sbdb", response.request_params, exc)
+        raise
 
 def ingest_cad_response(session: Session, response: CADResponse) -> IngestionRun:
     """Upsert CAD rows linked to known SBDB designations; warn on unmatched rows."""
@@ -123,6 +132,7 @@ def ingest_cad_response(session: Session, response: CADResponse) -> IngestionRun
         run.status, run.finished_at = "succeeded", datetime.now(UTC)
         session.commit()
         return run
-    except Exception:
+    except Exception as exc:
         session.rollback()
+        _record_failure(session, "cad", response.request_params, exc)
         raise
