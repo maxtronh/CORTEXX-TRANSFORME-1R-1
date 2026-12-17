@@ -2,9 +2,8 @@
 
 from unittest.mock import MagicMock, patch
 
-from click.termui import unstyle
-
 import pytest
+from click.termui import unstyle
 from typer.testing import CliRunner
 
 from neo_api.cli.main import app
