@@ -110,3 +110,11 @@ def test_database_ingestion_history_is_readable(database_override):
     assert response.status_code == 200
     assert response.json()[0]["status"] == "succeeded"
     assert response.json()[0]["records_written"] == 1
+
+
+@pytest.mark.offline
+def test_ingestion_is_disabled_without_token(database_override, monkeypatch):
+    monkeypatch.delenv("NEO_INGEST_TOKEN", raising=False)
+    response = client.post("/api/v1/ingestion/sbdb/433")
+    assert response.status_code == 503
+    assert "not configured" in response.json()["detail"]
