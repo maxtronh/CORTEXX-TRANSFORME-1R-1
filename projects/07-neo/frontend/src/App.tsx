@@ -105,6 +105,10 @@ function App() {
             <OrbitVisualizer record={objectRecord} onExplore={() => setActive("Asteroid Explorer")} />
           ) : active === "Data Sources" ? (
             <DataSourcesPage sources={sourceRecords} state={sourceState} />
+          ) : active === "Approach Timeline" ? (
+            <ApproachTimelinePage approaches={approaches} state={approachState} />
+          ) : active === "Analytics Studio" ? (
+            <AnalyticsStudioPage />
           ) : (
           <>
           <section className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> NEAR-EARTH OBJECT INTELLIGENCE</div><h1>Mission overview<span>.</span></h1><p>Your orbital research, organized in one place.</p></div><div className="heading-actions"><button className="secondary-button" onClick={() => window.location.reload()}><RefreshCw size={15} /> Refresh data</button><button className="primary-button" onClick={() => setActive("Asteroid Explorer")}><Command size={15} /> Explore objects</button></div></section>
@@ -125,6 +129,28 @@ function App() {
       </main>
     </div>
   );
+}
+
+function ApproachTimelinePage({ approaches, state }: { approaches: CADApproach[]; state: "loading" | "live" | "error" }) {
+  const ordered = [...approaches].sort((left, right) => (left.cd || "").localeCompare(right.cd || ""));
+  return <div className="research-page">
+    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> CLOSE APPROACH MONITOR</div><h1>Approach timeline<span>.</span></h1><p>Chronological view of records returned by the JPL CAD endpoint.</p></div><span className="tag-neutral">MAX 100 API ROWS</span></div>
+    <section className="panel timeline-panel"><div className="panel-heading"><div><span className="panel-kicker">LIVE CAD RECORDS</span><h3>Earth close approaches</h3><p>Dates, distances and velocities are shown as returned by the source.</p></div><span className={state === "live" ? "live-badge" : "tag-neutral"}>{state === "live" ? "API RESPONSE" : state.toUpperCase()}</span></div>
+      {state === "loading" && <div className="empty-state">Loading CAD records…</div>}
+      {state === "error" && <div className="empty-state error-state">Could not load CAD records. Check the backend connection.</div>}
+      {state === "live" && ordered.length === 0 && <div className="empty-state">The current CAD response contains no records.</div>}
+      {state === "live" && ordered.length > 0 && <div className="timeline-list">{ordered.map((item, index) => <div className="timeline-item" key={(item.des || "unknown") + "-" + (item.cd || index) + "-" + index}><div className="timeline-marker"><i /></div><div className="timeline-date">{item.cd || "Date not supplied"}</div><div className="timeline-detail"><strong>{item.des || "Designation not supplied"}</strong><small>{item.body || "Close-approach body not supplied"}</small></div><div className="timeline-measure"><b>{item.dist == null ? "—" : item.dist.toLocaleString(undefined, { maximumFractionDigits: 8 }) + " AU"}</b><small>Nominal distance</small></div><div className="timeline-measure"><b>{item.v_rel == null ? "—" : item.v_rel.toLocaleString(undefined, { maximumFractionDigits: 4 }) + " km/s"}</b><small>Relative velocity</small></div></div>)}</div>}
+      <div className="table-footer"><span>{state === "live" ? ordered.length + " rows returned by JPL CAD" : "No live rows available"}</span><span>Source uncertainty is not recalculated here.</span></div>
+    </section>
+  </div>;
+}
+
+function AnalyticsStudioPage() {
+  return <div className="research-page">
+    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> EXPERIMENTAL RESEARCH</div><h1>Analytics studio<span>.</span></h1><p>Research model lifecycle and scientific validation status.</p></div></div>
+    <section className="model-status-grid"><article className="panel model-status-card"><span className="panel-kicker">MODEL 01 · SUPERVISED LEARNING</span><h3>Orbit-class baseline</h3><span className="tag-violet">TRAINING CODE READY</span><p>Experimental Random Forest workflow to classify the JPL-published orbit-class label from curated SBDB features.</p><div className="model-fact"><small>Current training state</small><b>Not trained on verified JPL dataset</b></div></article><article className="panel model-status-card"><span className="panel-kicker">EVALUATION GATES</span><h3>Before any research claim</h3><ul><li>Curated, provenance-preserving dataset</li><li>One row per stable SPK-ID</li><li>Holdout and time-based evaluation</li><li>Majority baseline and per-class metrics</li><li>Independent scientific review</li></ul></article></section>
+    <section className="panel model-policy"><span className="panel-kicker">MODEL SAFETY & SCIENTIFIC SCOPE</span><h3>What this model will not do</h3><p>The orbit-class classifier is not an orbit propagator and does not predict close-approach distances, collision probability, impact risk or object danger. Those require validated orbital-dynamics methods and source-published uncertainty. No model artifact or performance score is currently represented as production-ready.</p></section>
+  </div>;
 }
 
 function DataSourcesPage({ sources, state }: { sources: DataSource[]; state: "loading" | "live" | "error" }) {
