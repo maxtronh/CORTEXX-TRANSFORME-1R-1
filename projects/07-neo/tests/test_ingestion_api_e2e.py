@@ -12,8 +12,8 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from neo_api.backend.app import app
 from neo_api.backend import persistence
+from neo_api.backend.app import app
 from neo_api.backend.persistence import get_db
 from neo_api.db import models  # noqa: F401
 from neo_api.db.base import Base
