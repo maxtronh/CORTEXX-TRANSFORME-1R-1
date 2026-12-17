@@ -21,7 +21,7 @@ def test_validation_cli_writes_report_and_returns_success(tmp_path, monkeypatch,
 
 @pytest.mark.offline
 def test_validation_cli_exits_nonzero_for_duplicate_ids(tmp_path, monkeypatch):
-    row = {column: 1.0 for column in FEATURE_COLUMNS}
+    row = dict.fromkeys(FEATURE_COLUMNS, 1.0)
     row.update({"spkid": "2000433", "orbit_class": "Amor"})
     source = tmp_path / "dataset.csv"
     pd.DataFrame([row, row]).to_csv(source, index=False)
