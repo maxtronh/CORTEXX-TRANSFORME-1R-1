@@ -94,3 +94,8 @@ See [Backend API](docs/BACKEND_API.md) for endpoint contracts and
 [Database Schema](docs/DATABASE_SCHEMA.md) for the normalized persistence model.
 The API is currently stateless; migrations, ingestion workers, and database-backed
 read/write endpoints are not yet implemented.
+
+
+## Database migrations and ingestion
+
+Install the backend extras with `pip install -e ".[backend,dev]"`, configure `NEO_DATABASE_URL`, and run `alembic upgrade head` from this project directory. See [JPL ingestion and persistence](docs/INGESTION.md) for response ingestion, provenance, and data-linking rules.
