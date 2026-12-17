@@ -11,7 +11,8 @@ import joblib
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
-from sklearn.metrics import accuracy_score, classification_report, f1_score
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
+import sklearn
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
@@ -24,8 +25,11 @@ def train(input_path: Path, output_path: Path) -> dict[str, object]:
     counts = y.value_counts()
     if len(counts) < 2 or int(counts.min()) < 2 or len(y) < 10:
         raise ValueError("Need 10+ labelled objects, 2+ classes, and 2+ objects per class")
+    test_count = max(len(counts), round(0.2 * len(y)))
+    if test_count > len(y) - len(counts):
+        raise ValueError("Dataset is too small for a stratified holdout across all classes")
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42, stratify=y
+        X, y, test_size=test_count, random_state=42, stratify=y
     )
     pipeline = Pipeline([
         ("imputer", SimpleImputer(strategy="median", add_indicator=True)),
@@ -35,9 +39,18 @@ def train(input_path: Path, output_path: Path) -> dict[str, object]:
     ])
     pipeline.fit(X_train, y_train)
     predicted = pipeline.predict(X_test)
+    majority_label = str(y_train.value_counts().idxmax())
+    baseline_predictions = [majority_label] * len(y_test)
+    labels = sorted(str(label) for label in counts.index)
     metrics = {
         "accuracy": float(accuracy_score(y_test, predicted)),
         "macro_f1": float(f1_score(y_test, predicted, average="macro", zero_division=0)),
+        "majority_baseline_accuracy": float(accuracy_score(y_test, baseline_predictions)),
+        "majority_baseline_macro_f1": float(f1_score(
+            y_test, baseline_predictions, average="macro", zero_division=0
+        )),
+        "confusion_matrix_labels": labels,
+        "confusion_matrix": confusion_matrix(y_test, predicted, labels=labels).tolist(),
         "classification_report": classification_report(
             y_test, predicted, output_dict=True, zero_division=0
         ),
@@ -47,6 +60,7 @@ def train(input_path: Path, output_path: Path) -> dict[str, object]:
     metadata: dict[str, object] = {
         "model_name": "neo-orbit-class-baseline",
         "created_at": datetime.now(UTC).isoformat(),
+        "scikit_learn_version": sklearn.__version__,
         "dataset_sha256": hashlib.sha256(raw_bytes).hexdigest(),
         "dataset_rows": int(len(y)),
         "train_rows": int(len(y_train)),
