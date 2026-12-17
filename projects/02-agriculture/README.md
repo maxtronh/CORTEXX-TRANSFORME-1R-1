@@ -1,6 +1,6 @@
 # Agricultural Intelligence
 
-- **Owner:** Sumit
+- **Owner:** Manthan
 - **Wave:** 1
 - **Initial candidate sources:** NASA POWER, SMAP, MODIS vegetation, Landsat
 - **Status:** Conditional desk audit completed; pilot confirmation, product samples, ground reference, and prototype pending.
