@@ -32,17 +32,14 @@ def database_override():
             yield session
 
     app.dependency_overrides[get_db] = override
-    yield
+    yield engine
     app.dependency_overrides.clear()
     engine.dispose()
 
 
 @pytest.mark.offline
-def test_database_objects_include_source_provenance(database_override, monkeypatch):
-    monkeypatch.setenv("NEO_DATABASE_URL", "sqlite://")
-    from neo_api.backend.persistence import _session_factory
-    _session_factory.cache_clear()
-    with next(iter(app.dependency_overrides[get_db]())) as session:
+def test_database_objects_include_source_provenance(database_override):
+    with Session(database_override) as session:
         session.add(NEOObject(
             spkid="2000433", primary_designation="433", name="Eros",
             fetched_at=datetime.now(UTC), source_version="1.0",
