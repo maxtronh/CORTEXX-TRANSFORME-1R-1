@@ -9,7 +9,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from ..client import CADClient, NEOAPIError, SBDBClient
-from ..db.models import CloseApproach, IngestionRun, NEOObject, OrbitalSolution
+from ..db.models import CloseApproach, IngestionRun, NEOObject
 from ..db.session import build_session_factory
 from ..ingestion.service import ingest_cad_response, ingest_sbdb_response
 from ..models.cad import CADRequest
