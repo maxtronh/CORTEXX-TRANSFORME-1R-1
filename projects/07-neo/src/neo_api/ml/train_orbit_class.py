@@ -17,11 +17,16 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
 from .features import FEATURE_COLUMNS, prepare_training_frame
+from .validation import build_quality_report
 
 
 def train(input_path: Path, output_path: Path) -> dict[str, object]:
     raw_bytes = input_path.read_bytes()
-    X, y = prepare_training_frame(pd.read_csv(input_path))
+    source_frame = pd.read_csv(input_path)
+    quality_report = build_quality_report(source_frame, raw_bytes)
+    if quality_report["status"] == "failed":
+        raise ValueError("Dataset failed scientific quality validation; inspect the quality report")
+    X, y = prepare_training_frame(source_frame)
     counts = y.value_counts()
     if len(counts) < 2 or int(counts.min()) < 2 or len(y) < 10:
         raise ValueError("Need 10+ labelled objects, 2+ classes, and 2+ objects per class")
@@ -68,6 +73,7 @@ def train(input_path: Path, output_path: Path) -> dict[str, object]:
         "class_counts": {str(k): int(v) for k, v in counts.items()},
         "feature_columns": list(FEATURE_COLUMNS),
         "metrics": metrics,
+        "quality_report": quality_report,
         "split": "stratified random holdout; random_state=42; one row per SPK-ID",
         "limitations": [
             "Research baseline only; not an orbit propagator or impact-risk model.",
