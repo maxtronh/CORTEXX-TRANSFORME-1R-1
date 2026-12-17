@@ -42,7 +42,8 @@ def test_dashboard_shell_and_assets_are_served():
         script = client.get("/static/app.js")
         stylesheet = client.get("/static/styles.css")
     assert page.status_code == 200 and "Air Quality Intelligence" in page.text
-    assert script.status_code == 200 and "live-source" in script.text
+    assert script.status_code == 200 and "fetch(" in script.text
+    assert "api/satellite/granules" in script.text
     assert stylesheet.status_code == 200
 
 
@@ -59,6 +60,7 @@ def test_nasa_granule_response_maps_source_metadata(monkeypatch):
     response.raise_for_status.return_value = None
     fake_http = Mock()
     fake_http.get = AsyncMock(return_value=response)
+    fake_http.aclose = AsyncMock()
     with TestClient(app) as client:
         monkeypatch.setattr(app.state, "http", fake_http)
         result = client.get("/api/satellite/granules?west=70&south=10&east=90&north=30")
