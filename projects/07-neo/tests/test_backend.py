@@ -5,11 +5,11 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 pytest.importorskip("fastapi")
-from fastapi.testclient import TestClient
+from fastapi.testclient import TestClient  # noqa: E402
 
-from neo_api.backend.app import app
-from neo_api.models.cad import CADResponse
-from neo_api.models.sbdb import SBDBResponse
+from neo_api.backend.app import app  # noqa: E402
+from neo_api.models.cad import CADResponse  # noqa: E402
+from neo_api.models.sbdb import SBDBResponse  # noqa: E402
 
 client = TestClient(app)
 
