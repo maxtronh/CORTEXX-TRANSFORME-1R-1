@@ -150,9 +150,9 @@ function OrbitVisualizer({ record, onExplore }: { record: SBDBObject | null; onE
   const valid = typeof a === "number" && a > 0 && typeof eccentricity === "number" && eccentricity >= 0 && eccentricity < 1;
   const scaledA = valid ? 105 * Math.min(a, 2.2) / 2.2 : 0;
   const scaledB = valid ? scaledA * Math.sqrt(1 - eccentricity * eccentricity) : 0;
-  const angle = ((orbit?.w ?? 0) * Math.PI) / 180;
-  const cx = 180 - (valid ? scaledA * eccentricity * Math.cos(angle) : 0);
-  const cy = 180 - (valid ? scaledA * eccentricity * Math.sin(angle) : 0);
+  const angle = (((orbit?.om ?? 0) + (orbit?.w ?? 0)) * Math.PI) / 180;
+  const cx = 180 + (valid ? scaledA * (1 - eccentricity) * Math.cos(angle) : 0);
+  const cy = 180 + (valid ? scaledA * (1 - eccentricity) * Math.sin(angle) : 0);
   const path = valid ? Array.from({ length: 121 }, (_, index) => {
     const t = (index / 120) * Math.PI * 2;
     const x = scaledA * Math.cos(t) - scaledA * eccentricity;
@@ -163,7 +163,7 @@ function OrbitVisualizer({ record, onExplore }: { record: SBDBObject | null; onE
   }).join(" ") + " Z" : "";
   return <div className="research-page"><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> ORBITAL GEOMETRY</div><h1>Orbit visualizer<span>.</span></h1><p>Schematic 2D projection from the most recently loaded SBDB orbit.</p></div><button className="secondary-button" onClick={onExplore}>Find an object</button></div>
     <section className="panel visualizer-panel"><div className="visualizer-copy"><span className="panel-kicker">SELECTED OBJECT</span><h3>{record?.name || record?.pdes || "No object loaded"}</h3><p>{valid ? "Ellipse geometry uses the published semi-major axis, eccentricity and argument of perihelion." : "Load an object with a valid bound orbit (0 ≤ eccentricity < 1) in Asteroid Explorer."}</p><div className="orbit-legend"><span><i className="sun-dot" /> Sun</span><span><i className="earth-line" /> Earth reference orbit (1 AU)</span><span><i className="object-line" /> Object orbit</span></div><div className="visualizer-values"><Fact label="Semi-major axis (AU)" value={orbit?.a} /><Fact label="Eccentricity" value={orbit?.e} /><Fact label="Inclination (°)" value={orbit?.i} /></div></div>
-      <div className="orbit-canvas"><svg viewBox="0 0 360 360" role="img" aria-label="Schematic two-dimensional orbit diagram"><circle cx="180" cy="180" r="105" fill="none" stroke="#3d7990" strokeDasharray="4 5" strokeWidth="1.5" />{valid && <path d={path} fill="none" stroke="#56ded5" strokeWidth="2.2" />}<circle cx="180" cy="180" r="6" fill="#f3c46d" /><circle cx="180" cy="180" r="15" fill="#f3c46d" opacity=".12" />{valid && <circle cx={cx} cy={cy} r="3.5" fill="#56ded5" />}</svg><div className="canvas-caption">SCHEMATIC · NOT TO SCALE · 2D PROJECTION</div></div>
+      <div className="orbit-canvas"><svg viewBox="0 0 360 360" role="img" aria-label="Schematic two-dimensional orbit diagram"><circle cx="180" cy="180" r="47.7" fill="none" stroke="#3d7990" strokeDasharray="4 5" strokeWidth="1.5" />{valid && <path d={path} fill="none" stroke="#56ded5" strokeWidth="2.2" />}<circle cx="180" cy="180" r="6" fill="#f3c46d" /><circle cx="180" cy="180" r="15" fill="#f3c46d" opacity=".12" />{valid && <circle cx={cx} cy={cy} r="3.5" fill="#56ded5" />}</svg><div className="canvas-caption">SCHEMATIC · NOT TO SCALE · 2D PROJECTION</div></div>
     </section>
   </div>;
 }
