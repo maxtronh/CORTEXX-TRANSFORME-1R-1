@@ -2,9 +2,8 @@
 import pandas as pd
 import pytest
 
-pytest.importorskip("numpy")
-
 from neo_api.ml.features import FEATURE_COLUMNS
+from neo_api.ml.train_orbit_class import train
 from neo_api.ml.validation import build_quality_report
 
 
@@ -41,3 +40,13 @@ def test_quality_report_counts_missing_and_non_numeric_features():
     report = build_quality_report(frame)
     assert report["non_numeric_feature_values"]["eccentricity"] == 1
     assert report["missing_feature_values"]["moid_au"] == 1
+
+
+@pytest.mark.offline
+def test_training_refuses_dataset_with_quality_errors(tmp_path):
+    frame = valid_frame()
+    frame.loc[1, "spkid"] = frame.loc[0, "spkid"]
+    source = tmp_path / "invalid.csv"
+    frame.to_csv(source, index=False)
+    with pytest.raises(ValueError, match="scientific quality validation"):
+        train(source, tmp_path / "model.joblib")
