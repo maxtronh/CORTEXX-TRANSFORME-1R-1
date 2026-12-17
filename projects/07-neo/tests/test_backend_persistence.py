@@ -111,7 +111,7 @@ def test_object_search_filters_and_paginates(database_override):
             obj = NEOObject(spkid=spkid, primary_designation=designation, name=name,
                 is_neo=is_neo, is_pha=index == 1, fetched_at=now, source_version="fixture", raw_payload={})
             session.add(obj)
-        session.flush()
+            session.flush()
             session.add(OrbitalSolution(object_id=obj.id, orbit_class=orbit_class,
                 source_version="fixture", fetched_at=now, raw_payload={}))
         session.commit()
