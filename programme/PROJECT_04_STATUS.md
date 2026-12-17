@@ -54,3 +54,17 @@
 ## 6. Source and confidence note
 
 This status records the Project 04 Phase 13 and Phase 17B reports supplied in the project conversation, plus the owner's confirmation on 2026-12-17 that R1/R2 are not available locally. Repository-side evidence has not been independently re-read by this status document. Re-verify local paths, branch state, and evidence registers before execution.
+
+
+## 7. Candidate authoritative source identified (2026-12-17)
+
+- Candidate source: USGS ScienceBase item `64dfa9fdd34e5f6cd553bc64`, data release DOI `10.5066/P9HYNUNV`.
+- Dataset: `NCnorth_shoreline_2017`, a 2017 lidar-derived mean-high-water shoreline polyline for northern North Carolina.
+- The USGS record describes the package as a polyline shapefile with its component files, browse PNG, and FGDC metadata. It reports public-domain access with USGS attribution.
+- Official record: https://www.sciencebase.gov/catalog/item/64dfa9fdd34e5f6cd553bc64
+- Official data-package endpoint: https://www.sciencebase.gov/catalog/file/get/64dfa9fdd34e5f6cd553bc64
+- DOI: https://doi.org/10.5066/P9HYNUNV
+- Owner confirmed approval on 2026-12-17 to proceed with the previously discussed R1/R2 source-identification and acquisition-preparation work.
+- The candidate source has not yet been downloaded or ingested into the project evidence root. The automated download attempt did not complete.
+- Before classifying package files as R1/R2, reconcile their exact file-level mapping and required register fields against the canonical Project 04 intake specification. Source identification is not evidence acceptance.
+- No live CMR query, unrelated provider acquisition, datum conversion, methodology freeze, dataset acceptance, or release authorization is implied.
