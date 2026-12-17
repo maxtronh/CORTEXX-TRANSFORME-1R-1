@@ -4,8 +4,8 @@ import pytest
 
 pytest.importorskip("sqlalchemy")
 
-from neo_api.db.base import Base
-from neo_api.db import models  # noqa: F401 - registers mapped tables
+from neo_api.db.base import Base  # noqa: E402
+from neo_api.db import models  # noqa: E402,F401 - registers mapped tables
 
 
 @pytest.mark.offline
