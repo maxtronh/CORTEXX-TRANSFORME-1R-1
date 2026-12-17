@@ -15,7 +15,7 @@ from neo_api.backend.app import app
 from neo_api.backend.persistence import get_db
 from neo_api.db.base import Base
 from neo_api.db import models  # noqa: F401
-from neo_api.db.models import NEOObject
+from neo_api.db.models import CloseApproach, DataSource, IngestionRun, NEOObject
 
 client = TestClient(app)
 
@@ -61,3 +61,52 @@ def test_ingestion_requires_configured_token(database_override, monkeypatch):
         headers={"x-ingest-token": "incorrect"},
     )
     assert response.status_code == 401
+
+
+@pytest.mark.offline
+def test_database_approaches_preserve_measurements_and_provenance(database_override):
+    now = datetime.now(UTC)
+    with Session(database_override) as session:
+        obj = NEOObject(
+            spkid="2000433", primary_designation="433", fetched_at=now,
+            source_version="sbdb-v1", raw_payload={},
+        )
+        session.add(obj)
+        session.flush()
+        session.add(CloseApproach(
+            object_id=obj.id, approach_date="2027-Jan-01 00:00",
+            body="Earth", distance_au=0.1, distance_min_au=0.09,
+            distance_max_au=0.11, relative_velocity_km_s=12.5,
+            source_version="cad-v1", fetched_at=now, raw_payload={},
+        ))
+        session.commit()
+
+    response = client.get("/api/v1/database/approaches?designation=433")
+    assert response.status_code == 200
+    row = response.json()[0]
+    assert row["distance_au"] == 0.1
+    assert row["relative_velocity_km_s"] == 12.5
+    assert row["source_version"] == "cad-v1"
+
+
+@pytest.mark.offline
+def test_database_ingestion_history_is_readable(database_override):
+    now = datetime.now(UTC)
+    with Session(database_override) as session:
+        source = DataSource(
+            source_key="jpl-sbdb", name="JPL SBDB",
+            documentation_url="https://ssd-api.jpl.nasa.gov/doc/sbdb.html",
+        )
+        session.add(source)
+        session.flush()
+        session.add(IngestionRun(
+            source_id=source.id, started_at=now, finished_at=now,
+            status="succeeded", records_seen=1, records_written=1,
+            request_params={"sstr": "433"},
+        ))
+        session.commit()
+
+    response = client.get("/api/v1/database/ingestion-runs")
+    assert response.status_code == 200
+    assert response.json()[0]["status"] == "succeeded"
+    assert response.json()[0]["records_written"] == 1
