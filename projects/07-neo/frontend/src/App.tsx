@@ -9,7 +9,7 @@ import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip,
   XAxis, YAxis,
 } from "recharts";
-import { neoApi, type Health } from "./api";
+import { neoApi, type CADApproach, type Health } from "./api";
 
 const approachTrend = [
   { month: "Jan", count: 18 }, { month: "Feb", count: 24 },
@@ -37,15 +37,24 @@ function App() {
   const [health, setHealth] = useState<Health | null>(null);
   const [apiState, setApiState] = useState<"checking" | "online" | "offline">("checking");
   const [query, setQuery] = useState("");
+  const [approaches, setApproaches] = useState<CADApproach[]>([]);
+  const [approachState, setApproachState] = useState<"loading" | "live" | "error">("loading");
 
   useEffect(() => {
     neoApi.health().then((result) => {
       setHealth(result);
       setApiState("online");
     }).catch(() => setApiState("offline"));
+    neoApi.approaches().then((result) => {
+      setApproaches(result.close_approaches ?? []);
+      setApproachState("live");
+    }).catch(() => setApproachState("error"));
   }, []);
 
   const filtered = objects.filter((item) => item.name.toLowerCase().includes(query.toLowerCase()));
+  const filteredApproaches = approaches.filter((item) =>
+    `${item.des ?? ""} ${item.body ?? ""}`.toLowerCase().includes(query.toLowerCase())
+  );
 
   return (
     <div className="app-shell">
@@ -70,6 +79,7 @@ function App() {
           <div className="panel source-panel"><div className="panel-heading"><div><span className="panel-kicker">DATA PIPELINE</span><h3>Source status</h3><p>Local API health · upstream not verified</p></div><span className="live-badge"><i /> LIVE CHECK</span></div><SourceRow icon={<Globe2 size={17} />} name="JPL Small-Body Database" detail="Object and orbital parameters" state={apiState} /><SourceRow icon={<Waves size={17} />} name="JPL Close Approach Data" detail="Earth encounter observations" state={apiState} /><div className="source-note"><ShieldCheck size={15} /><span>{health?.upstream === "not_checked" ? "Backend healthy; upstream services are not checked by this endpoint." : "Connection indicator reflects the local API health endpoint."}</span></div></div></section>
 
           <section className="panel table-panel"><div className="panel-heading table-heading"><div><span className="panel-kicker">OBJECT CATALOG</span><h3>Tracked objects</h3><p>Example catalog rows for the dashboard preview</p></div><div className="table-actions"><div className="search-field"><Search size={15} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search objects..." /></div><button className="select-button">All types <ChevronDown size={14} /></button></div></div><div className="table-scroll"><table><thead><tr><th>OBJECT DESIGNATION</th><th>ORBIT CLASS</th><th>APPROACH DISTANCE</th><th>RELATIVE VELOCITY</th><th>STATUS</th></tr></thead><tbody>{filtered.map((item) => <tr key={item.name}><td><span className="object-icon"><Orbit size={15} /></span><strong>{item.name}</strong></td><td><span className={`type-chip ${item.color}`}>{item.type}</span></td><td>{item.distance}</td><td>{item.velocity}</td><td><span className="tracked"><i /> {item.status}</span></td></tr>)}</tbody></table>{filtered.length === 0 && <div className="empty-state">No matching preview objects.</div>}</div><div className="table-footer"><span>Showing {filtered.length} of {objects.length} illustrative entries</span><button onClick={() => setActive("Asteroid Explorer")}>View catalog <ArrowUpRight size={14} /></button></div></section>
+          <section className="panel table-panel"><div className="panel-heading table-heading"><div><span className="panel-kicker">LIVE JPL CAD RESPONSE</span><h3>Close approach records</h3><p>{approachState === "live" ? "Values returned by the NASA/JPL CAD API" : approachState === "error" ? "Live request unavailable; no sample records substituted" : "Loading API records…"}</p></div><div className="table-actions"><div className="search-field"><Search size={15} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search designation..." /></div></div></div><div className="table-scroll"><table><thead><tr><th>OBJECT DESIGNATION</th><th>APPROACH DATE</th><th>DISTANCE (AU)</th><th>RELATIVE VELOCITY (KM/S)</th><th>BODY</th></tr></thead><tbody>{filteredApproaches.map((item, index) => <tr key={`${item.des ?? "unknown"}-${item.cd ?? index}-${item.orbit_id ?? ""}`}><td><strong>{item.des ?? "Not supplied"}</strong></td><td>{item.cd ?? "Not supplied"}</td><td>{item.dist == null ? "Not supplied" : item.dist.toLocaleString(undefined, { maximumFractionDigits: 8 })}</td><td>{item.v_rel == null ? "Not supplied" : item.v_rel.toLocaleString(undefined, { maximumFractionDigits: 4 })}</td><td>{item.body ?? "Not supplied"}</td></tr>)}</tbody></table>{approachState === "live" && filteredApproaches.length === 0 && <div className="empty-state">No records matched the current API response.</div>}{approachState === "error" && <div className="empty-state">Could not load JPL CAD records. Check the backend and refresh.</div>}</div><div className="table-footer"><span>{approachState === "live" ? `Showing ${filteredApproaches.length} of ${approaches.length} returned records` : "No live records available"}</span><span>API rows: {approaches.length}</span></div></section>
           <footer className="footer"><span>NEO ANALYTICS <b>·</b> RESEARCH INTERFACE</span><span>Scientific data should always be interpreted with source context and uncertainty.</span></footer>
         </div>
       </main>
