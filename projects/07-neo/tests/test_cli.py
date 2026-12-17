@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock, patch
 
+from click.termui import unstyle
+
 import pytest
 from typer.testing import CliRunner
 
@@ -26,8 +28,9 @@ class TestCLI:
     def test_sbdb_help(self):
         result = runner.invoke(app, ["sbdb", "--help"])
         assert result.exit_code == 0
-        assert "--des" in result.stdout
-        assert "--name" in result.stdout
+        plain_output = unstyle(result.stdout)
+        assert "--des" in plain_output
+        assert "--name" in plain_output
 
     def test_sbdb_missing_args(self):
         result = runner.invoke(app, ["sbdb"])
