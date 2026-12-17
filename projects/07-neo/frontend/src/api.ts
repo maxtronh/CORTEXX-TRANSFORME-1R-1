@@ -24,7 +24,7 @@ export type CADResponse = {
 };
 
 export type SBDBObject = {
-  spkid?: string | null; pdes?: string | null; name?: string | null; fullname?: string | null;
+  spkid?: string | null; pdes?: string | null; name?: string | null; fullname?: string | null; full_name?: string | null;
   neo?: boolean | null; pha?: boolean | null; dtype?: string | null;
   orbit?: {
     a?: number | null; e?: number | null; q?: number | null; i?: number | null;
