@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException, Query
 from ..client import CADClient, NEOAPIError, SBDBClient
 from ..models.cad import CADRequest, CADResponse
 from ..models.sbdb import SBDBRequest, SBDBResponse
+from .persistence import router as persistence_router
 
 app = FastAPI(
     title="NEO Analytics API",
@@ -88,3 +89,6 @@ def metadata() -> dict[str, Any]:
         "prediction_policy": "No impact probability or risk prediction is calculated by this API.",
         "provenance_fields": ["api_version", "request_timestamp", "request_params"],
     }
+
+
+app.include_router(persistence_router)
