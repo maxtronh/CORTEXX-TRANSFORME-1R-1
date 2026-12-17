@@ -99,3 +99,8 @@ read/write endpoints are not yet implemented.
 ## Database migrations and ingestion
 
 Install the backend extras with `pip install -e ".[backend,dev]"`, configure `NEO_DATABASE_URL`, and run `alembic upgrade head` from this project directory. See [JPL ingestion and persistence](docs/INGESTION.md) for response ingestion, provenance, and data-linking rules.
+
+
+## Visual dashboard
+
+The React + TypeScript dashboard prototype lives in [`frontend/`](frontend/). See [frontend setup](frontend/README.md) for local development and build commands. Dashboard chart and catalog values are marked as illustrative preview data until connected to verified API responses.
