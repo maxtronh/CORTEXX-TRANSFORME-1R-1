@@ -9,7 +9,7 @@ import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip,
   XAxis, YAxis,
 } from "recharts";
-import { neoApi, type CADApproach, type Health } from "./api";
+import { neoApi, type CADApproach, type Health, type SBDBObject } from "./api";
 
 const approachTrend = [
   { month: "Jan", count: 18 }, { month: "Feb", count: 24 },
@@ -39,6 +39,10 @@ function App() {
   const [query, setQuery] = useState("");
   const [approaches, setApproaches] = useState<CADApproach[]>([]);
   const [approachState, setApproachState] = useState<"loading" | "live" | "error">("loading");
+  const [objectQuery, setObjectQuery] = useState("433");
+  const [objectRecord, setObjectRecord] = useState<SBDBObject | null>(null);
+  const [objectState, setObjectState] = useState<"idle" | "loading" | "live" | "error">("idle");
+  const [objectError, setObjectError] = useState("");
 
   useEffect(() => {
     neoApi.health().then((result) => {
@@ -52,6 +56,22 @@ function App() {
   }, []);
 
   const filtered = objects.filter((item) => item.name.toLowerCase().includes(query.toLowerCase()));
+  const lookupObject = async () => {
+    const designation = objectQuery.trim();
+    if (!designation) return;
+    setObjectState("loading");
+    setObjectError("");
+    try {
+      const response = await neoApi.object(designation);
+      if (!response.object) throw new Error("JPL response did not contain an object record.");
+      setObjectRecord(response.object);
+      setObjectState("live");
+    } catch (error) {
+      setObjectRecord(null);
+      setObjectError(error instanceof Error ? error.message : "Object lookup failed.");
+      setObjectState("error");
+    }
+  };
   const filteredApproaches = approaches.filter((item) =>
     `${item.des ?? ""} ${item.body ?? ""}`.toLowerCase().includes(query.toLowerCase())
   );
@@ -69,6 +89,12 @@ function App() {
         <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><div className="system-status"><span className={apiState === "online" ? "status-dot live" : "status-dot"} />{apiState === "online" ? "API connected" : apiState === "offline" ? "API unavailable" : "Checking API"} </div><button className="icon-button" aria-label="Search"><Search size={18} /></button><button className="icon-button" aria-label="Notifications"><Bell size={18} /><i /></button><div className="top-avatar">NX</div></div></header>
 
         <div className="content">
+          {active === "Asteroid Explorer" ? (
+            <ExplorerPage query={objectQuery} setQuery={setObjectQuery} record={objectRecord} state={objectState} error={objectError} onLookup={lookupObject} />
+          ) : active === "Orbit Visualizer" ? (
+            <OrbitVisualizer record={objectRecord} onExplore={() => setActive("Asteroid Explorer")} />
+          ) : (
+          <>
           <section className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> NEAR-EARTH OBJECT INTELLIGENCE</div><h1>Mission overview<span>.</span></h1><p>Your orbital research, organized in one place.</p></div><div className="heading-actions"><button className="secondary-button" onClick={() => window.location.reload()}><RefreshCw size={15} /> Refresh data</button><button className="primary-button"><Command size={15} /> Explore objects</button></div></section>
 
           <section className="hero-panel"><div className="hero-copy"><div className="hero-tag"><Radio size={13} /> ORBITAL MONITORING</div><h2>Understanding our<br /><em>cosmic neighborhood.</em></h2><p>Explore near-Earth objects, study orbital behavior, and follow close approaches using published NASA/JPL data.</p><button className="hero-link" onClick={() => setActive("Asteroid Explorer")}>Open asteroid explorer <ArrowUpRight size={15} /></button></div><div className="orbit-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" /><div className="planet planet-sun" /><div className="planet planet-earth" /><div className="planet planet-moon" /><div className="orbit-label label-earth">EARTH</div><div className="orbit-label label-sun">SOL</div><div className="orbit-label label-neo">NEO-433</div><div className="star star-a" /><div className="star star-b" /><div className="star star-c" /></div><div className="hero-foot"><span><ShieldCheck size={14} /> Source-attributed observations</span><span><Globe2 size={14} /> JPL Small-Body Dynamics</span><span className="preview-pill">UI PREVIEW DATA</span></div></section>
@@ -81,10 +107,65 @@ function App() {
           <section className="panel table-panel"><div className="panel-heading table-heading"><div><span className="panel-kicker">OBJECT CATALOG</span><h3>Tracked objects</h3><p>Example catalog rows for the dashboard preview</p></div><div className="table-actions"><div className="search-field"><Search size={15} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search objects..." /></div><button className="select-button">All types <ChevronDown size={14} /></button></div></div><div className="table-scroll"><table><thead><tr><th>OBJECT DESIGNATION</th><th>ORBIT CLASS</th><th>APPROACH DISTANCE</th><th>RELATIVE VELOCITY</th><th>STATUS</th></tr></thead><tbody>{filtered.map((item) => <tr key={item.name}><td><span className="object-icon"><Orbit size={15} /></span><strong>{item.name}</strong></td><td><span className={`type-chip ${item.color}`}>{item.type}</span></td><td>{item.distance}</td><td>{item.velocity}</td><td><span className="tracked"><i /> {item.status}</span></td></tr>)}</tbody></table>{filtered.length === 0 && <div className="empty-state">No matching preview objects.</div>}</div><div className="table-footer"><span>Showing {filtered.length} of {objects.length} illustrative entries</span><button onClick={() => setActive("Asteroid Explorer")}>View catalog <ArrowUpRight size={14} /></button></div></section>
           <section className="panel table-panel"><div className="panel-heading table-heading"><div><span className="panel-kicker">LIVE JPL CAD RESPONSE</span><h3>Close approach records</h3><p>{approachState === "live" ? "Values returned by the NASA/JPL CAD API" : approachState === "error" ? "Live request unavailable; no sample records substituted" : "Loading API records…"}</p></div><div className="table-actions"><div className="search-field"><Search size={15} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search designation..." /></div></div></div><div className="table-scroll"><table><thead><tr><th>OBJECT DESIGNATION</th><th>APPROACH DATE</th><th>DISTANCE (AU)</th><th>RELATIVE VELOCITY (KM/S)</th><th>BODY</th></tr></thead><tbody>{filteredApproaches.map((item, index) => <tr key={`${item.des ?? "unknown"}-${item.cd ?? index}-${item.orbit_id ?? ""}`}><td><strong>{item.des ?? "Not supplied"}</strong></td><td>{item.cd ?? "Not supplied"}</td><td>{item.dist == null ? "Not supplied" : item.dist.toLocaleString(undefined, { maximumFractionDigits: 8 })}</td><td>{item.v_rel == null ? "Not supplied" : item.v_rel.toLocaleString(undefined, { maximumFractionDigits: 4 })}</td><td>{item.body ?? "Not supplied"}</td></tr>)}</tbody></table>{approachState === "live" && filteredApproaches.length === 0 && <div className="empty-state">No records matched the current API response.</div>}{approachState === "error" && <div className="empty-state">Could not load JPL CAD records. Check the backend and refresh.</div>}</div><div className="table-footer"><span>{approachState === "live" ? `Showing ${filteredApproaches.length} of ${approaches.length} returned records` : "No live records available"}</span><span>API rows: {approaches.length}</span></div></section>
           <footer className="footer"><span>NEO ANALYTICS <b>·</b> RESEARCH INTERFACE</span><span>Scientific data should always be interpreted with source context and uncertainty.</span></footer>
+          </>
+          )}
         </div>
       </main>
     </div>
   );
+}
+
+function ExplorerPage({ query, setQuery, record, state, error, onLookup }: {
+  query: string; setQuery: (value: string) => void; record: SBDBObject | null;
+  state: "idle" | "loading" | "live" | "error"; error: string; onLookup: () => void;
+}) {
+  const orbit = record?.orbit;
+  const physical = record?.phys_par;
+  return <div className="research-page">
+    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> JPL SBDB OBJECT LOOKUP</div><h1>Asteroid explorer<span>.</span></h1><p>Search a designation or name and inspect the published SBDB response.</p></div></div>
+    <section className="panel lookup-panel"><div className="lookup-form"><div className="search-field lookup-input"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") onLookup(); }} placeholder="Try 433, Eros, Apophis…" /></div><button className="primary-button" onClick={onLookup} disabled={state === "loading"}>{state === "loading" ? "Searching…" : "Lookup object"}</button></div>
+      {state === "idle" && <div className="empty-state">Enter an asteroid designation or name to load live JPL SBDB data.</div>}
+      {state === "loading" && <div className="empty-state">Querying NASA/JPL Small-Body Database…</div>}
+      {state === "error" && <div className="empty-state error-state">{error}</div>}
+    </section>
+    {record && <><section className="object-summary">
+      <div className="panel object-identity"><span className="panel-kicker">JPL OBJECT RECORD</span><h2>{record.name || record.fullname || record.pdes || "Unnamed object"}</h2><p>{record.pdes || "Designation not supplied"} · SPK-ID {record.spkid || "Not supplied"}</p><div className="object-tags">{record.neo === true && <span className="tag-cyan">NEO</span>}{record.pha === true && <span className="tag-violet">PHA</span>}{(orbit?.class || orbit?.class_) && <span className="tag-neutral">{orbit.class || orbit.class_}</span>}</div></div>
+      <div className="panel object-facts"><span className="panel-kicker">PHYSICAL PARAMETERS</span><div className="fact-grid"><Fact label="Absolute magnitude H" value={physical?.h} /><Fact label="Diameter (km)" value={physical?.diam} /><Fact label="Diameter uncertainty (km)" value={physical?.diam_sigma} /><Fact label="Albedo" value={physical?.albedo} /></div></div>
+    </section>
+    <section className="panel orbit-elements"><div className="panel-heading"><div><span className="panel-kicker">ORBITAL SOLUTION</span><h3>Published orbital elements</h3><p>Source values retained as reported by SBDB.</p></div><span className="tag-neutral">{orbit?.epoch_cal || (orbit?.epoch != null ? "JD " + orbit.epoch : "Epoch unavailable")}</span></div>
+      <div className="element-grid"><Fact label="Semi-major axis (AU)" value={orbit?.a} /><Fact label="Eccentricity" value={orbit?.e} /><Fact label="Inclination (°)" value={orbit?.i} /><Fact label="Perihelion (AU)" value={orbit?.q} /><Fact label="Ascending node (°)" value={orbit?.om} /><Fact label="Argument perihelion (°)" value={orbit?.w} /><Fact label="Mean anomaly (°)" value={orbit?.ma} /><Fact label="MOID (AU)" value={orbit?.moid} /><Fact label="Orbital period (days)" value={orbit?.per} /></div>
+    </section></>}
+  </div>;
+}
+
+function Fact({ label, value }: { label: string; value: number | string | null | undefined }) {
+  const formatted = typeof value === "number" ? value.toLocaleString(undefined, { maximumFractionDigits: 8 }) : value ?? "Not supplied";
+  return <div className="fact"><small>{label}</small><strong>{formatted}</strong></div>;
+}
+
+function OrbitVisualizer({ record, onExplore }: { record: SBDBObject | null; onExplore: () => void }) {
+  const orbit = record?.orbit;
+  const a = orbit?.a;
+  const eccentricity = orbit?.e;
+  const valid = typeof a === "number" && a > 0 && typeof eccentricity === "number" && eccentricity >= 0 && eccentricity < 1;
+  const scaledA = valid ? 105 * Math.min(a, 2.2) / 2.2 : 0;
+  const scaledB = valid ? scaledA * Math.sqrt(1 - eccentricity * eccentricity) : 0;
+  const angle = ((orbit?.w ?? 0) * Math.PI) / 180;
+  const cx = 180 - (valid ? scaledA * eccentricity * Math.cos(angle) : 0);
+  const cy = 180 - (valid ? scaledA * eccentricity * Math.sin(angle) : 0);
+  const path = valid ? Array.from({ length: 121 }, (_, index) => {
+    const t = (index / 120) * Math.PI * 2;
+    const x = scaledA * Math.cos(t) - scaledA * eccentricity;
+    const y = scaledB * Math.sin(t);
+    const rx = x * Math.cos(angle) - y * Math.sin(angle);
+    const ry = x * Math.sin(angle) + y * Math.cos(angle);
+    return (index === 0 ? "M" : "L") + " " + (180 + rx) + " " + (180 + ry);
+  }).join(" ") + " Z" : "";
+  return <div className="research-page"><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> ORBITAL GEOMETRY</div><h1>Orbit visualizer<span>.</span></h1><p>Schematic 2D projection from the most recently loaded SBDB orbit.</p></div><button className="secondary-button" onClick={onExplore}>Find an object</button></div>
+    <section className="panel visualizer-panel"><div className="visualizer-copy"><span className="panel-kicker">SELECTED OBJECT</span><h3>{record?.name || record?.pdes || "No object loaded"}</h3><p>{valid ? "Ellipse geometry uses the published semi-major axis, eccentricity and argument of perihelion." : "Load an object with a valid bound orbit (0 ≤ eccentricity < 1) in Asteroid Explorer."}</p><div className="orbit-legend"><span><i className="sun-dot" /> Sun</span><span><i className="earth-line" /> Earth reference orbit (1 AU)</span><span><i className="object-line" /> Object orbit</span></div><div className="visualizer-values"><Fact label="Semi-major axis (AU)" value={orbit?.a} /><Fact label="Eccentricity" value={orbit?.e} /><Fact label="Inclination (°)" value={orbit?.i} /></div></div>
+      <div className="orbit-canvas"><svg viewBox="0 0 360 360" role="img" aria-label="Schematic two-dimensional orbit diagram"><circle cx="180" cy="180" r="105" fill="none" stroke="#3d7990" strokeDasharray="4 5" strokeWidth="1.5" />{valid && <path d={path} fill="none" stroke="#56ded5" strokeWidth="2.2" />}<circle cx="180" cy="180" r="6" fill="#f3c46d" /><circle cx="180" cy="180" r="15" fill="#f3c46d" opacity=".12" />{valid && <circle cx={cx} cy={cy} r="3.5" fill="#56ded5" />}</svg><div className="canvas-caption">SCHEMATIC · NOT TO SCALE · 2D PROJECTION</div></div>
+    </section>
+  </div>;
 }
 
 function Metric({ icon, label, value, change, note, tone }: { icon: ReactNode; label: string; value: string; change: string; note: string; tone: string }) {
