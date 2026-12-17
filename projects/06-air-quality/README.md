@@ -2,6 +2,10 @@
 
 CORTEXX NASA 20X | Wave 1
 
+**Project Owner:** Manthan Wankhede (`@maxtronh`)
+**Project Lead:** Manthan Wankhede (`@maxtronh`)
+**Previous data-audit contributor:** Manoj (historical audit attribution retained)
+
 This implementation provides a live-source explorer for NASA atmospheric satellite catalogue records and independent ground-monitor observations. It does not display invented pollutant values or claim satellite column measurements are surface concentrations.
 
 ## Data sources
