@@ -1,6 +1,8 @@
 """Base HTTP client for NEO Analytics API with timeouts, retries, and provenance tracking."""
 
 import time
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from types import TracebackType
 from typing import Any, Generic, Self, TypeVar
 from urllib.parse import urljoin
@@ -25,6 +27,7 @@ class BaseClient(Generic[T]):
     DEFAULT_TIMEOUT = 30.0
     DEFAULT_MAX_RETRIES = 3
     DEFAULT_BACKOFF_FACTOR = 1.5
+    MAX_RETRY_AFTER = 60.0
 
     def __init__(
         self,
@@ -124,10 +127,18 @@ class BaseClient(Generic[T]):
             )
         elif response.status_code == 429:
             retry_after = None
-            try:
-                retry_after = float(response.headers.get("Retry-After", "0"))
-            except (TypeError, ValueError):
-                pass
+            retry_after_header = response.headers.get("Retry-After")
+            if retry_after_header:
+                try:
+                    retry_after = max(0.0, float(retry_after_header))
+                except (TypeError, ValueError):
+                    try:
+                        retry_at = parsedate_to_datetime(retry_after_header)
+                        if retry_at.tzinfo is None:
+                            retry_at = retry_at.replace(tzinfo=UTC)
+                        retry_after = max(0.0, (retry_at - datetime.now(UTC)).total_seconds())
+                    except (TypeError, ValueError, OverflowError):
+                        retry_after = None
             raise NEOAPIRateLimitError(
                 "Rate limit exceeded",
                 retry_after=retry_after,
@@ -178,8 +189,10 @@ class BaseClient(Generic[T]):
                     f"Network error: {e}",
                     details={"attempt": attempt + 1, "url": url, "error_type": type(e).__name__},
                 )
-            except NEOAPIRateLimitError:
-                raise
+            except NEOAPIRateLimitError as e:
+                if attempt >= self.max_retries:
+                    raise
+                last_exception = e
             except NEOAPIParseError:
                 raise
             except NEOAPIHTTPError as e:
@@ -194,7 +207,10 @@ class BaseClient(Generic[T]):
                 )
 
             if attempt < self.max_retries:
-                wait_time = self.backoff_factor ** attempt
+                if isinstance(last_exception, NEOAPIRateLimitError) and last_exception.retry_after is not None:
+                    wait_time = min(last_exception.retry_after, self.MAX_RETRY_AFTER)
+                else:
+                    wait_time = self.backoff_factor ** attempt
                 time.sleep(wait_time)
 
         if last_exception:
