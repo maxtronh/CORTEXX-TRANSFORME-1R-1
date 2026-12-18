@@ -78,21 +78,32 @@ class Validation:
     def changed_files(self, base_ref: str) -> set[Path]:
         names: set[str] = set()
         commands = [
-            ["git", "diff", "--name-only", "--diff-filter=ACMRT", f"{base_ref}...HEAD"],
-            ["git", "diff", "--name-only", "--diff-filter=ACMRT"],
-            ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMRT"],
-            ["git", "ls-files", "--others", "--exclude-standard"],
+            ["git", "diff", "--name-only", "-z", "--diff-filter=ACMRT", f"{base_ref}...HEAD"],
+            ["git", "diff", "--name-only", "-z", "--diff-filter=ACMRT"],
+            ["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMRT"],
+            ["git", "ls-files", "--others", "--exclude-standard", "-z"],
         ]
-        for command in commands:
+        for index, command in enumerate(commands):
             result = subprocess.run(
                 command,
                 cwd=self.root,
                 check=False,
                 capture_output=True,
-                text=True,
             )
-            if result.returncode == 0:
-                names.update(line for line in result.stdout.splitlines() if line)
+            if result.returncode != 0:
+                diagnostic = result.stderr.decode("utf-8", errors="replace").strip()
+                self.error(
+                    f"Git changed-file discovery failed ({' '.join(command)}): "
+                    f"{diagnostic or 'unknown Git error'}"
+                )
+                if index == 0:
+                    return set(self.tracked_files())
+                continue
+            names.update(
+                item.decode("utf-8", errors="surrogateescape")
+                for item in result.stdout.split(b"\\0")
+                if item
+            )
         return {self.root / name for name in names}
 
     def validate_csv_and_json(self, files: list[Path]) -> None:
