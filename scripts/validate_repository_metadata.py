@@ -106,7 +106,7 @@ class Validation:
             relative = path.relative_to(self.root)
             try:
                 with path.open(encoding="utf-8-sig", newline="") as stream:
-                    reader = csv.reader(stream)
+                    reader = csv.reader(stream, strict=True)
                     rows = list(reader)
                 if rows and len(set(rows[0])) != len(rows[0]):
                     self.error(f"{relative}: duplicate CSV column names")
@@ -129,7 +129,7 @@ class Validation:
             return
         try:
             with register_path.open(encoding="utf-8-sig", newline="") as stream:
-                reader = csv.DictReader(stream)
+                reader = csv.DictReader(stream, strict=True)
                 fieldnames = set(reader.fieldnames or [])
                 if not REGISTER_COLUMNS.issubset(fieldnames):
                     self.error(
@@ -278,7 +278,10 @@ class Validation:
                 if destination.startswith("<") and ">" in destination:
                     target = destination[1 : destination.index(">")]
                 else:
-                    target = destination.split(maxsplit=1)[0]
+                    pieces = destination.split(maxsplit=1)
+                    if not pieces:
+                        continue
+                    target = pieces[0]
                 if not target:
                     continue
                 parsed = urlsplit(target)
@@ -320,7 +323,9 @@ class Validation:
                 self.error(f"tracked sensitive/raw-data path: {relative}")
             if relative.name.startswith(".env") and relative.name != ".env.example":
                 self.error(f"tracked environment file is not allowed: {relative}")
-            if path.suffix.lower() in RAW_EXTENSIONS:
+            if path.suffix.lower() in RAW_EXTENSIONS or any(
+                part.lower().endswith(".zarr") for part in relative.parts[:-1]
+            ):
                 self.error(f"tracked raw geospatial data file is not allowed: {relative}")
 
         scanned = 0
@@ -328,6 +333,7 @@ class Validation:
             if (
                 not path.is_file()
                 or path.suffix.lower() in RAW_EXTENSIONS
+                or any(part.lower().endswith(".zarr") for part in path.relative_to(self.root).parts[:-1])
                 or path.name.startswith(".env")
                 and path.name != ".env.example"
             ):
