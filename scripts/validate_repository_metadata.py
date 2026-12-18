@@ -44,7 +44,7 @@ SECRET_PATTERNS = (
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     re.compile(
-        r"""(?i)\b(?:api[_-]?key|access[_-]?token|password|client[_-]?secret)\s*[:=]\s*"""
+        r"""(?i)\b["']?(?:api[_-]?key|access[_-]?token|password|client[_-]?secret)["']?\s*[:=]\s*"""
         r"""["']?(?!\$\{|<|your_|example|placeholder|changeme|none|null)[A-Za-z0-9/+._=-]{16,}"""
     ),
 )
@@ -319,10 +319,21 @@ class Validation:
 
     def validate_repository_safety(self, tracked_files: list[Path], changed_files: set[Path]) -> None:
         gitignore = self.root / ".gitignore"
-        ignore_text = gitignore.read_text(encoding="utf-8") if gitignore.is_file() else ""
-        for required in ("data/raw/", "data/interim/", ".env", "secrets/", "credentials/"):
-            if required not in ignore_text:
-                self.error(f".gitignore is missing required exclusion {required!r}")
+        ignore_lines = {
+            line.strip()
+            for line in (gitignore.read_text(encoding="utf-8").splitlines() if gitignore.is_file() else [])
+            if line.strip() and not line.lstrip().startswith(("#", "!"))
+        }
+        required_rules = {
+            "data/raw/": {"data/raw/", "/data/raw/"},
+            "data/interim/": {"data/interim/", "/data/interim/"},
+            ".env": {".env", ".env*"},
+            "secrets/": {"secrets/", "/secrets/"},
+            "credentials/": {"credentials/", "/credentials/"},
+        }
+        for required, accepted in required_rules.items():
+            if not ignore_lines.intersection(accepted):
+                self.error(f".gitignore is missing active exclusion {required!r}")
 
         repository_files = set(tracked_files) | changed_files
         for path in repository_files:
