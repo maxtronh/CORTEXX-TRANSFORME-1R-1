@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "03",
+    "slug": "03-flood",
+    "name": "Flood Intelligence",
+    "owner": "Yugwardhan"
+  },
+  "manifest_status": "candidate_metadata_only_pending_product_level_verification",
+  "updated_on": "2026-12-14",
+  "data_downloaded": false,
+  "verification_summary": {
+    "provider_and_descriptions": "Candidate information taken from the repository's project register, briefs, and existing audits; not independently revalidated online in this task.",
+    "source_urls": "External DNS/network access was unavailable; individual URL reachability was not established.",
+    "access_methods": "Documented or expected methods only; no live access test unless noted in the existing repository audit.",
+    "licenses": "Unverified for every listed source; check the exact product or API terms before use or redistribution.",
+    "dataset_versions": "Most exact product versions/collections remain unselected."
+  },
+  "sources": [
+    {
+      "id": "nasa-modis-data",
+      "dataset": "NASA MODIS data",
+      "provider": "NASA MODIS",
+      "official_url": "https://modis.gsfc.nasa.gov/data/",
+      "description": "Optical satellite observations that may support flood extent/change analysis; cloud and resolution limitations apply.",
+      "version_or_collection": "Product/collection not selected.",
+      "access_method": "NASA data portal; exact product and access route not selected.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; event and independent flood reference not selected."
+    },
+    {
+      "id": "usgs-landsat-missions",
+      "dataset": "USGS Landsat missions",
+      "provider": "USGS / NASA",
+      "official_url": "https://www.usgs.gov/landsat-missions",
+      "description": "Multispectral imagery candidate for event-scale water extent; scene and processing level must be chosen.",
+      "version_or_collection": "Product/collection not selected.",
+      "access_method": "USGS/NASA archive; product-specific access and terms need confirmation.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no event sample."
+    },
+    {
+      "id": "nasa-global-precipitation-measurement-gpm",
+      "dataset": "NASA Global Precipitation Measurement (GPM)",
+      "provider": "NASA GPM",
+      "official_url": "https://gpm.nasa.gov/data",
+      "description": "Precipitation observations for event context; not a direct flood-extent label.",
+      "version_or_collection": "Product/collection not selected.",
+      "access_method": "NASA GPM data services; exact product, access, and authentication unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no gauge/reference match."
+    },
+    {
+      "id": "nasadem-elevation-data",
+      "dataset": "NASADEM elevation data",
+      "provider": "NASA LP DAAC / USGS EROS",
+      "official_url": "https://lpdaac.usgs.gov/products/nasadem_hgtv001/",
+      "description": "Elevation/topographic context candidate; not an observed flood boundary.",
+      "version_or_collection": "Product/version not rechecked.",
+      "access_method": "LP DAAC product access; exact authentication and license unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no pilot region selected."
+    }
+  ]
+}

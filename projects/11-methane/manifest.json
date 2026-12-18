@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "11",
+    "slug": "11-methane",
+    "name": "Methane Intelligence",
+    "owner": "Manthan"
+  },
+  "manifest_status": "candidate_metadata_only_pending_product_level_verification",
+  "updated_on": "2026-12-14",
+  "data_downloaded": false,
+  "verification_summary": {
+    "provider_and_descriptions": "Candidate information taken from the repository's project register, briefs, and existing audits; not independently revalidated online in this task.",
+    "source_urls": "External DNS/network access was unavailable; individual URL reachability was not established.",
+    "access_methods": "Documented or expected methods only; no live access test unless noted in the existing repository audit.",
+    "licenses": "Unverified for every listed source; check the exact product or API terms before use or redistribution.",
+    "dataset_versions": "Most exact product versions/collections remain unselected."
+  },
+  "sources": [
+    {
+      "id": "nasa-emit-methane-products",
+      "dataset": "NASA EMIT methane products",
+      "provider": "NASA/JPL EMIT",
+      "official_url": "https://earth.jpl.nasa.gov/emit/",
+      "description": "Hyperspectral methane plume product candidate; retrieval/version, quality, and scene availability must be checked.",
+      "version_or_collection": "Product/version not selected.",
+      "access_method": "NASA/JPL product portal and Earthdata access; exact workflow/authentication unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no scene or independent confirmation."
+    }
+  ]
+}
