@@ -48,7 +48,7 @@ SECRET_PATTERNS = (
         r"""["']?(?!\$\{|<|your_|example|placeholder|changeme|none|null)[A-Za-z0-9/+._=-]{16,}"""
     ),
 )
-MARKDOWN_LINK = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+MARKDOWN_LINK = re.compile(r"!?\[[^\]]*\]\(((?:[^()]|\([^()]*\))*)\)")
 MARKDOWN_REFERENCE = re.compile(r"(?m)^\s*\[[^\]]+\]:\s*(\S+)")
 HTML_LINK = re.compile(r"""(?i)\b(?:href|src)=["']([^"']+)["']""")
 
