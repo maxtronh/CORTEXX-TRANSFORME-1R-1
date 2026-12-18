@@ -26,7 +26,20 @@ jobs:
       - name: Compile repository validation scripts
         run: python -m compileall -q scripts
       - name: Validate repository metadata and changed-file safety
-        run: python scripts/validate_repository_metadata.py --changed-only --base-ref origin/main
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          if [[ "$EVENT_NAME" == "push" && -n "$PUSH_BEFORE" && "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]]; then
+            python scripts/validate_repository_metadata.py --changed-only --base-ref "$PUSH_BEFORE"
+          elif [[ "$EVENT_NAME" == "pull_request" && -n "$PR_BASE_SHA" ]]; then
+            python scripts/validate_repository_metadata.py --changed-only --base-ref "$PR_BASE_SHA"
+          else
+            # Manual runs and first pushes use a full-repository scan.
+            python scripts/validate_repository_metadata.py
+          fi
 
   wildfire:
     name: Wildfire tests (Python 3.12)
