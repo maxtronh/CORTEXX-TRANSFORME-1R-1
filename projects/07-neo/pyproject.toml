@@ -24,6 +24,8 @@ dev = [
     "respx>=0.20.0",
     "ruff>=0.1.0",
     "mypy>=1.7.0",
+    "click>=8.1.0",
+    "pandas>=2.0.0",
 ]
 
 [project.scripts]
