@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "01",
+    "slug": "01-wildfire",
+    "name": "Wildfire Intelligence",
+    "owner": "Yugwardhan"
+  },
+  "manifest_status": "candidate_metadata_only_pending_product_level_verification",
+  "updated_on": "2026-12-14",
+  "data_downloaded": false,
+  "verification_summary": {
+    "provider_and_descriptions": "Candidate information taken from the repository's project register, briefs, and existing audits; not independently revalidated online in this task.",
+    "source_urls": "External DNS/network access was unavailable; individual URL reachability was not established.",
+    "access_methods": "Documented or expected methods only; no live access test unless noted in the existing repository audit.",
+    "licenses": "Unverified for every listed source; check the exact product or API terms before use or redistribution.",
+    "dataset_versions": "Most exact product versions/collections remain unselected."
+  },
+  "sources": [
+    {
+      "id": "nasa-firms-modis-viirs-active-fire-detections",
+      "dataset": "NASA FIRMS MODIS/VIIRS active-fire detections",
+      "provider": "NASA FIRMS",
+      "official_url": "https://firms.modaps.eosdis.nasa.gov/content/active_fire/",
+      "description": "Satellite active-fire observations for descriptive mapping; detections are not fire perimeters or forecasts.",
+      "version_or_collection": "Sensor product/version not pinned; existing audit notes FIRMS API v4.2.14.",
+      "access_method": "FIRMS Area API over HTTPS; free MAP_KEY required, kept server-side.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Existing conditional audit; no live query or sample."
+    },
+    {
+      "id": "nasa-mcd64a1-burned-area-product",
+      "dataset": "NASA MCD64A1 burned-area product",
+      "provider": "NASA LP DAAC / USGS EROS",
+      "official_url": "https://lpdaac.usgs.gov/products/mcd64a1v061/",
+      "description": "Burned-area mapping candidate for a future, separately validated workflow.",
+      "version_or_collection": "Candidate Collection 6.1; product guide not rechecked.",
+      "access_method": "LP DAAC product download; exact Earthdata access requirements must be confirmed.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Not ingested; not independent perimeter ground truth."
+    }
+  ],
+  "milestone_2_verification": {
+    "checked_on": "2026-12-14T21:18:19+00:00",
+    "overall_status": "unverified",
+    "canonical_title": "UNVERIFIED",
+    "doi": null,
+    "version": "UNVERIFIED",
+    "publication_date": null,
+    "license": "UNVERIFIED",
+    "redistribution_permission": "UNVERIFIED",
+    "public_api_or_download": {
+      "status": "network_error",
+      "http_status": null,
+      "final_url": "https://firms.modaps.eosdis.nasa.gov/content/active_fire/",
+      "error": "[Errno -5] No address associated with hostname"
+    },
+    "free_storage_requirements": "UNKNOWN",
+    "free_compute_requirements": "UNKNOWN",
+    "primary_candidate": "NASA FIRMS MODIS/VIIRS active-fire detections",
+    "alternatives": [
+      "NASA MCD64A1 burned-area product"
+    ],
+    "test_sample": {
+      "downloaded": false,
+      "filename": null,
+      "sha256": null,
+      "format": "UNVALIDATED",
+      "schema": "UNVALIDATED",
+      "metadata": "UNVALIDATED"
+    },
+    "verification_report": "projects/01-wildfire/VERIFICATION_REPORT.md"
+  }
+}

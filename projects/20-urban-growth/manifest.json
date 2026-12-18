@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "20",
+    "slug": "20-urban-growth",
+    "name": "Urban Growth Intelligence",
+    "owner": "Sumit"
+  },
+  "manifest_status": "candidate_metadata_only_pending_product_level_verification",
+  "updated_on": "2026-12-14",
+  "data_downloaded": false,
+  "verification_summary": {
+    "provider_and_descriptions": "Candidate information taken from the repository's project register, briefs, and existing audits; not independently revalidated online in this task.",
+    "source_urls": "External DNS/network access was unavailable; individual URL reachability was not established.",
+    "access_methods": "Documented or expected methods only; no live access test unless noted in the existing repository audit.",
+    "licenses": "Unverified for every listed source; check the exact product or API terms before use or redistribution.",
+    "dataset_versions": "Most exact product versions/collections remain unselected."
+  },
+  "sources": [
+    {
+      "id": "usgs-landsat-missions",
+      "dataset": "USGS Landsat missions",
+      "provider": "USGS / NASA",
+      "official_url": "https://www.usgs.gov/landsat-missions",
+      "description": "Multispectral imagery candidate for built-up/land-cover change; classification target and reference remain undefined.",
+      "version_or_collection": "Product/collection not selected.",
+      "access_method": "USGS/NASA archive; product-specific access and terms need confirmation.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; city and urban reference not selected."
+    },
+    {
+      "id": "nasa-black-marble-viirs-nighttime-lights",
+      "dataset": "NASA Black Marble VIIRS nighttime lights",
+      "provider": "NASA GSFC",
+      "official_url": "https://blackmarble.gsfc.nasa.gov/",
+      "description": "Nighttime radiance/activity indicator; not a direct built-up boundary or population measure.",
+      "version_or_collection": "Product/collection not selected.",
+      "access_method": "NASA Black Marble product services; exact collection/access unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no city/time period or independent reference."
+    }
+  ],
+  "milestone_2_verification": {
+    "checked_on": "2026-12-14T21:18:19+00:00",
+    "overall_status": "unverified",
+    "canonical_title": "UNVERIFIED",
+    "doi": null,
+    "version": "UNVERIFIED",
+    "publication_date": null,
+    "license": "UNVERIFIED",
+    "redistribution_permission": "UNVERIFIED",
+    "public_api_or_download": {
+      "status": "network_error",
+      "http_status": null,
+      "final_url": "https://www.usgs.gov/landsat-missions",
+      "error": "[Errno -5] No address associated with hostname"
+    },
+    "free_storage_requirements": "UNKNOWN",
+    "free_compute_requirements": "UNKNOWN",
+    "primary_candidate": "USGS Landsat missions",
+    "alternatives": [
+      "NASA Black Marble VIIRS nighttime lights"
+    ],
+    "test_sample": {
+      "downloaded": false,
+      "filename": null,
+      "sha256": null,
+      "format": "UNVALIDATED",
+      "schema": "UNVALIDATED",
+      "metadata": "UNVALIDATED"
+    },
+    "verification_report": "projects/20-urban-growth/VERIFICATION_REPORT.md"
+  }
+}

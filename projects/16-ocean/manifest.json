@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "16",
+    "slug": "16-ocean",
+    "name": "Ocean Intelligence",
+    "owner": "Manthan"
+  },
+  "manifest_status": "candidate_metadata_only_pending_product_level_verification",
+  "updated_on": "2026-12-14",
+  "data_downloaded": false,
+  "verification_summary": {
+    "provider_and_descriptions": "Candidate information taken from the repository's project register, briefs, and existing audits; not independently revalidated online in this task.",
+    "source_urls": "External DNS/network access was unavailable; individual URL reachability was not established.",
+    "access_methods": "Documented or expected methods only; no live access test unless noted in the existing repository audit.",
+    "licenses": "Unverified for every listed source; check the exact product or API terms before use or redistribution.",
+    "dataset_versions": "Most exact product versions/collections remain unselected."
+  },
+  "sources": [
+    {
+      "id": "nasa-po-daac-ocean-data-products",
+      "dataset": "NASA PO.DAAC ocean data products",
+      "provider": "NASA/JPL PO.DAAC",
+      "official_url": "https://podaac.jpl.nasa.gov/",
+      "description": "Candidate portal for ocean time-series products (e.g. sea-surface temperature, wind, or topography); no variable/product selected.",
+      "version_or_collection": "Dataset/collection not selected.",
+      "access_method": "PO.DAAC/Earthdata product access; exact product and authentication unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no region, period, or in-situ reference."
+    }
+  ],
+  "milestone_2_verification": {
+    "checked_on": "2026-12-14T21:18:19+00:00",
+    "overall_status": "unverified",
+    "canonical_title": "UNVERIFIED",
+    "doi": null,
+    "version": "UNVERIFIED",
+    "publication_date": null,
+    "license": "UNVERIFIED",
+    "redistribution_permission": "UNVERIFIED",
+    "public_api_or_download": {
+      "status": "network_error",
+      "http_status": null,
+      "final_url": "https://podaac.jpl.nasa.gov/",
+      "error": "[Errno -5] No address associated with hostname"
+    },
+    "free_storage_requirements": "UNKNOWN",
+    "free_compute_requirements": "UNKNOWN",
+    "primary_candidate": "NASA PO.DAAC ocean data products",
+    "alternatives": [],
+    "test_sample": {
+      "downloaded": false,
+      "filename": null,
+      "sha256": null,
+      "format": "UNVALIDATED",
+      "schema": "UNVALIDATED",
+      "metadata": "UNVALIDATED"
+    },
+    "verification_report": "projects/16-ocean/VERIFICATION_REPORT.md"
+  }
+}

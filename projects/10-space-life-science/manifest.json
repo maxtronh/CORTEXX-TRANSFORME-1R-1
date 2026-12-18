@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "10",
+    "slug": "10-space-life-science",
+    "name": "Space Life Science AI",
+    "owner": "Manthan"
+  },
+  "manifest_status": "candidate_metadata_only_pending_product_level_verification",
+  "updated_on": "2026-12-14",
+  "data_downloaded": false,
+  "verification_summary": {
+    "provider_and_descriptions": "Candidate information taken from the repository's project register, briefs, and existing audits; not independently revalidated online in this task.",
+    "source_urls": "External DNS/network access was unavailable; individual URL reachability was not established.",
+    "access_methods": "Documented or expected methods only; no live access test unless noted in the existing repository audit.",
+    "licenses": "Unverified for every listed source; check the exact product or API terms before use or redistribution.",
+    "dataset_versions": "Most exact product versions/collections remain unselected."
+  },
+  "sources": [
+    {
+      "id": "nasa-open-science-data-repository-osdr-genelab",
+      "dataset": "NASA Open Science Data Repository (OSDR/GeneLab)",
+      "provider": "NASA Ames / OSDR",
+      "official_url": "https://osdr.nasa.gov/bio/",
+      "description": "Space-biology study datasets and metadata candidate; organism, assay, study, and reuse conditions must be selected.",
+      "version_or_collection": "Study and dataset versions not selected.",
+      "access_method": "OSDR portal and study-specific downloads; access/reuse requirements unverified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Candidate only; no sample or biological question selected."
+    },
+    {
+      "id": "nasa-physical-sciences-informatics-psi",
+      "dataset": "NASA Physical Sciences Informatics (PSI)",
+      "provider": "NASA",
+      "official_url": "https://psi.nasa.gov/",
+      "description": "Project-register candidate platform; relevance to life-science scope and current canonical URL require confirmation.",
+      "version_or_collection": "Study not selected.",
+      "access_method": "Portal/access method not verified.",
+      "access_status": "candidate_not_live_tested",
+      "license": {
+        "status": "unverified",
+        "statement": null,
+        "notes": "Check the exact product's current license, attribution, and redistribution terms before use."
+      },
+      "url_verification": {
+        "status": "not_verified_environment_network_unavailable",
+        "checked_on": "2026-12-14",
+        "notes": "External DNS/network access was unavailable during the audit; this URL's reachability was not established."
+      },
+      "notes": "Unresolved candidate; do not use until platform and scope are confirmed."
+    }
+  ],
+  "milestone_2_verification": {
+    "checked_on": "2026-12-14T21:18:19+00:00",
+    "overall_status": "unverified",
+    "canonical_title": "UNVERIFIED",
+    "doi": null,
+    "version": "UNVERIFIED",
+    "publication_date": null,
+    "license": "UNVERIFIED",
+    "redistribution_permission": "UNVERIFIED",
+    "public_api_or_download": {
+      "status": "network_error",
+      "http_status": null,
+      "final_url": "https://osdr.nasa.gov/bio/",
+      "error": "[Errno -5] No address associated with hostname"
+    },
+    "free_storage_requirements": "UNKNOWN",
+    "free_compute_requirements": "UNKNOWN",
+    "primary_candidate": "NASA Open Science Data Repository (OSDR/GeneLab)",
+    "alternatives": [
+      "NASA Physical Sciences Informatics (PSI)"
+    ],
+    "test_sample": {
+      "downloaded": false,
+      "filename": null,
+      "sha256": null,
+      "format": "UNVALIDATED",
+      "schema": "UNVALIDATED",
+      "metadata": "UNVALIDATED"
+    },
+    "verification_report": "projects/10-space-life-science/VERIFICATION_REPORT.md"
+  }
+}

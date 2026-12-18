@@ -1,0 +1,21 @@
+project_id,project_name,owner,overall_status,primary_candidate,alternatives,availability_status,http_status,canonical_title,doi,version,publication_date,license,redistribution_permission,storage_requirements,compute_requirements,test_sample_downloaded
+01,Wildfire Intelligence,Yugwardhan,UNVERIFIED,NASA FIRMS MODIS/VIIRS active-fire detections,NASA MCD64A1 burned-area product,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+02,Agricultural Intelligence,Sumit,UNVERIFIED,NASA POWER Daily API,NASA SMAP soil-moisture data | NASA MODIS MOD13Q1 vegetation indices | USGS Landsat missions,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+03,Flood Intelligence,Yugwardhan,UNVERIFIED,NASA MODIS data,USGS Landsat missions | NASA Global Precipitation Measurement (GPM) | NASADEM elevation data,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+04,Coastal Intelligence,Sumit,UNVERIFIED,USGS Landsat missions,NASA MODIS data,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+05,Urban Heat Intelligence,Yugwardhan,UNVERIFIED,USGS Landsat thermal imagery,NASA MODIS data | NASA POWER,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+06,Air Quality Intelligence,Manoj,UNVERIFIED,NASA Aura / OMI via GES DISC,NASA MODIS MAIAC MCD19A2 AOD | US EPA Air Quality System (AQS) reference,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+07,NEO Analytics,Manthan,UNVERIFIED,JPL Small-Body Database (SBDB) API,JPL Close Approach Data (CAD) API | JPL Sentry impact-risk system,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+08,Water Resource Intelligence,Sumit,UNVERIFIED,USGS Landsat missions,NASA MODIS data | NASA SMAP data | NASA GPM data | NASA POWER,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+09,Landslide Intelligence,Yugwardhan,UNVERIFIED,NASADEM elevation data,NASA GPM data | USGS Landsat missions | NASA MODIS data,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+10,Space Life Science AI,Manthan,UNVERIFIED,NASA Open Science Data Repository (OSDR/GeneLab),NASA Physical Sciences Informatics (PSI),network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+11,Methane Intelligence,Manthan,UNVERIFIED,NASA EMIT methane products,,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+12,Marine Ecosystem Intelligence,Manoj,UNVERIFIED,NASA OceanColor data,NASA MODIS data,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+13,Snow and Glacier Intelligence,Manoj,UNVERIFIED,NASA MODIS data,USGS Landsat missions | NASA ICESat-2 data | NSIDC snow and ice data,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+14,Coral Reef Intelligence,Manoj,UNVERIFIED,NASA OceanColor data,NASA PO.DAAC sea-surface temperature products,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+15,Dust Intelligence,Manthan,UNVERIFIED,NASA MODIS MAIAC aerosol products,NASA GES DISC atmospheric data,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+16,Ocean Intelligence,Manthan,UNVERIFIED,NASA PO.DAAC ocean data products,,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+17,Solar Site Intelligence,Sumit,UNVERIFIED,NASA POWER solar and meteorological data,,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+18,Land Subsidence Intelligence,Yugwardhan,UNVERIFIED,NASA-ISRO SAR (NISAR) data,Alaska Satellite Facility DAAC SAR data,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+19,Forest Carbon Intelligence,Manoj,UNVERIFIED,NASA GEDI mission data,USGS Landsat missions | NASA MODIS data,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
+20,Urban Growth Intelligence,Sumit,UNVERIFIED,USGS Landsat missions,NASA Black Marble VIIRS nighttime lights,network_error,,UNVERIFIED,,UNVERIFIED,,UNVERIFIED,UNVERIFIED,UNKNOWN,UNKNOWN,false
