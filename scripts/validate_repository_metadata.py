@@ -101,7 +101,7 @@ class Validation:
                 continue
             names.update(
                 item.decode("utf-8", errors="surrogateescape")
-                for item in result.stdout.split(b"\\0")
+                for item in result.stdout.split(b"\0")
                 if item
             )
         return {self.root / name for name in names}
