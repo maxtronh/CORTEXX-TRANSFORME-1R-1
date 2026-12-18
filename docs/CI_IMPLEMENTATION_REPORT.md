@@ -7,7 +7,7 @@
 
 ## Summary
 
-Added a repository GitHub Actions workflow and a standard-library validator for repository metadata and changed-file safety. No application source, dependency manifests, dataset records, or scientific models were changed. No NASA/JPL request or dataset download was performed.
+Added a repository GitHub Actions workflow and a standard-library validator for repository metadata and changed-file safety. No application source, dataset records, or scientific models were changed. The NEO package configuration preserves `backend` and `ml` as optional extras, while CI explicitly installs those extras for the NEO test matrix. No NASA/JPL request or dataset download was performed.
 
 PR #9 was reviewed before implementation. It is open, targets `main`, has no submitted reviews, and its only reported check was CodeRabbit `SKIPPED`. The CI restoration proposal specifies Python 3.11 for NEO and 3.12 for Wildfire/Security. The workflow retains that policy and adds NEO Python 3.12 coverage because NEO declares `requires-python >=3.11`.
 
@@ -27,11 +27,11 @@ PR #9 was reviewed before implementation. It is open, targets `main`, has no sub
 | `projects/07-neo` | `>=3.11` | pytest tools, `respx`, Ruff, Mypy | 3.11 and 3.12 |
 | `security` | `>=3.12` | `pytest`, `ruff` | 3.12 |
 
-Jobs install each package independently with `python -m pip install -e ".[dev]"`. CI runs no live NASA/JPL calls. NEO excludes tests marked `online`; Wildfire tests use their existing local/mocked fixtures. Security tests run the package's existing suite.
+Wildfire and Security install with `python -m pip install -e ".[dev]"`; NEO installs with `python -m pip install -e ".[backend,ml,dev]"` so optional backend and ML modules are covered without making those libraries mandatory for every NEO API client installation. CI runs no live NASA/JPL calls. NEO excludes tests marked `online`; Wildfire tests use their existing local/mocked fixtures. Security tests run the package's existing suite.
 
 ## Exact local validation results
 
-Executed on Linux with Python **3.12.3**. Each package was installed from its existing `.[dev]` extras into a separate temporary virtual environment; no repository dependency file was changed.
+Recorded on Linux with Python **3.12.3**. The initial local runs used the then-current NEO dependency declaration. The follow-up packaging correction restores optional `backend` and `ml` extras and changes the CI install command; a fresh hosted run on the corrected commit is still required to validate that exact configuration.
 
 ### Wildfire — `projects/01-wildfire`
 
@@ -51,7 +51,7 @@ The test warning is a dependency deprecation warning from the installed Starlett
 Commands:
 
 ```text
-python -m pip install -e ".[dev]"     SUCCESS
+python -m pip install -e ".[backend,ml,dev]" SUCCESS (recorded dependency set; corrected extras layout awaits fresh CI)
 python -m compileall -q src tests     SUCCESS (no output)
 python -m pytest -m "not online"      51 passed in 2.57s
 python -m ruff check src tests        All checks passed!
@@ -188,4 +188,13 @@ The separate pull-request-triggered run [49401873662](https://github.com/maxtron
 | NEO Python 3.11 GitHub test result | PASS: 51 passed; Ruff and Mypy passed |
 | NEO Python 3.12 GitHub test result | PASS: 51 passed; Ruff and Mypy passed |
 
-The manually dispatched CI suite passed all jobs. The PR-triggered workflow still requires owner approval and does not yet populate PR checks. PR #10 remains open and unmerged.
+The manually dispatched CI suite passed all jobs on its earlier commit. The packaging/validator follow-up commits require a fresh PR-triggered run; no workflow run is currently attached to the latest head. The PR-triggered workflow has previously required owner approval and did not populate PR checks. PR #10 remains open and unmerged.
+
+
+## Follow-up forensic corrections (2026-12-18)
+
+- Corrected changed-path parsing to split Git `-z` output on the actual NUL byte, not the two-character backslash-zero sequence.
+- Restored NEO `backend` and `ml` dependencies to optional extras and restored the `neo-fetch-jpl-neo` and `neo-validate-jpl-dataset` console entry points from the base configuration.
+- Added `pandas-stubs` to development tooling and changed the NEO CI installation to `.[backend,ml,dev]`, retaining optional runtime dependencies for ordinary users.
+- The NEO Mypy override for `neo_api.backend.persistence` still relaxes `disallow_untyped_defs`; this is explicitly a type-coverage exception, not a full strict type-check of that module. It should be removed only after the module is fully annotated and Mypy passes without the override.
+- These follow-up commits have not yet received a fresh GitHub Actions run. No merge has been performed.
